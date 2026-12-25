@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DonKA · 6.6L V8 TURBO DIESEL — интерактивная 3D модель</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070a;color:#dbe4ee;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(72% 62% at 50% 44%,rgba(0,0,0,0) 38%,rgba(0,0,0,.62) 100%)}
+#grain{position:fixed;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='.7'/></svg>")}
+#top{position:fixed;left:18px;top:16px;pointer-events:none;z-index:5}
+#brand{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.22em;color:#8ea0b4;text-transform:uppercase}
+#brand b{color:#ff7a18;font-weight:700;letter-spacing:.16em}
+#brand i{width:22px;height:1px;background:linear-gradient(90deg,#ff7a18,transparent);display:block}
+h1{margin:7px 0 2px;font-size:clamp(17px,2.2vw,27px);font-weight:800;letter-spacing:-.02em;line-height:1;background:linear-gradient(180deg,#fff 0%,#9fb0c2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#sub{font-size:11px;letter-spacing:.13em;color:#6d7f93;text-transform:uppercase}
+#spec{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;max-width:430px}
+#spec span{font-size:10px;letter-spacing:.08em;padding:3px 7px;border:1px solid #1d2a38;border-radius:5px;background:rgba(13,19,26,.72);color:#93a6b9;backdrop-filter:blur(6px)}
+#spec span b{color:#e7eef7;font-weight:600}
+#hud{position:fixed;right:16px;top:16px;z-index:5;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.panel{background:rgba(11,16,22,.74);border:1px solid #1b2634;border-radius:11px;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#gauges{display:flex;gap:1px;padding:9px 4px}
+.g{min-width:74px;padding:1px 11px;border-right:1px solid #1a2532;text-align:center}
+.g:last-child{border-right:0}
+.g i{display:block;font-size:9px;letter-spacing:.16em;color:#7d90a5;font-style:normal;text-transform:uppercase}
+.g b{display:block;font:700 21px/1.15 ui-monospace,"SF Mono",Menlo,monospace;color:#eef5ff;letter-spacing:-.02em}
+.g b s{font-size:10px;text-decoration:none;color:#7d90a5;font-weight:500;letter-spacing:.05em;margin-left:2px}
+.g .bar{height:2px;margin-top:5px;background:#18222e;border-radius:2px;overflow:hidden}
+.g .bar u{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ff7a18,#ffd24a);transition:width .08s linear}
+#firing{padding:8px 10px;display:flex;gap:7px;align-items:center}
+#firing .title{font-size:9px;letter-spacing:.15em;color:#7d90a5;text-transform:uppercase;line-height:1.25;max-width:62px}
+#cylgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.c{border:1px solid #22303f;border-radius:4px;font:600 10px/1 ui-monospace,monospace;color:#5f7387;width:19px;height:19px;display:flex;align-items:center;justify-content:center;background:#0c131b;transition:all .06s}
+.c.hot{background:#ff7a18;border-color:#ffb066;color:#1a0d02;box-shadow:0 0 10px rgba(255,122,24,.7)}
+.c.act{border-color:#3d5570;color:#c8d6e4}
+#dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;padding:9px 11px;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center;border-radius:13px}
+.btn{position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:8px;border:1px solid #223040;background:linear-gradient(180deg,#16202b,#101821);color:#c5d3e2;font-size:11.5px;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:.14s;white-space:nowrap;font-family:inherit}
+.btn:hover{border-color:#33475e;color:#fff;background:linear-gradient(180deg,#1c2936,#131c26)}
+.btn:active{transform:translateY(1px)}
+.btn.on{border-color:#ff7a18;color:#ffd6b0;background:linear-gradient(180deg,#33200f,#1b1209);box-shadow:0 0 0 1px rgba(255,122,24,.25),0 0 16px rgba(255,122,24,.18) inset}
+.btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#run{background:linear-gradient(180deg,#ff8a2b,#e85d00);border-color:#ff9d4d;color:#200d00;font-weight:800;letter-spacing:.1em;height:38px;padding:0 17px;font-size:12px;box-shadow:0 4px 18px rgba(255,110,0,.32)}
+#run:hover{background:linear-gradient(180deg,#ffa04a,#f26a05);color:#200d00}
+#run.stop{background:linear-gradient(180deg,#2a3644,#1a232e);border-color:#3a4c5f;color:#ff9b52;box-shadow:none}
+.sep{width:1px;height:26px;background:#1e2a38;margin:0 1px}
+.sl{display:flex;align-items:center;gap:8px;padding:0 6px}
+.sl label{font-size:9px;letter-spacing:.14em;color:#7d90a5;text-transform:uppercase}
+.sl output{font:600 11px/1 ui-monospace,monospace;color:#ffb066;min-width:46px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:104px;height:3px;border-radius:3px;background:#223040;outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ff8a2b 60%,#c24d00);box-shadow:0 0 8px rgba(255,122,24,.6);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#ff8a2b;cursor:pointer}
+#views{display:flex;gap:4px}
+.btn.v{height:27px;padding:0 8px;font-size:10px;letter-spacing:.06em}
+#hint{position:fixed;left:18px;bottom:18px;z-index:4;font-size:10px;letter-spacing:.1em;color:#4f6074;pointer-events:none;line-height:1.7}
+#hint b{color:#7e92a8;font-weight:600}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.lab{position:absolute;left:0;top:0;transform:translate(-50%,-50%);opacity:0;transition:opacity .25s;white-space:nowrap;font-size:10.5px;letter-spacing:.07em;color:#cfe0f0;padding:3px 8px 3px 7px;border-radius:4px;background:rgba(8,12,17,.78);border:1px solid #24374b;backdrop-filter:blur(4px);will-change:transform}
+.lab:before{content:"";position:absolute;left:-5px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#ff7a18;box-shadow:0 0 8px #ff7a18}
+.lab.on{opacity:1}
+.lab b{color:#ff9b52;font-weight:700;margin-right:5px;font-family:ui-monospace,monospace}
+#loader{position:fixed;inset:0;z-index:20;background:#05070a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .6s;font-size:11px;letter-spacing:.2em;color:#6d7f93;text-transform:uppercase}
+#loader.hide{opacity:0;pointer-events:none}
+#loader .ring{width:44px;height:44px;border-radius:50%;border:2px solid #16202b;border-top-color:#ff7a18;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loader .p{width:190px;height:2px;background:#131c26;overflow:hidden}
+#loader .p u{display:block;height:100%;width:0%;background:#ff7a18;transition:width .25s}
+@media (max-width:820px){#spec,#hint,#views,#firing{display:none}.g{min-width:56px;padding:1px 7px}.g b{font-size:16px}#dock{gap:6px;padding:7px 8px;bottom:10px}.btn{height:31px;padding:0 9px;font-size:10.5px}input[type=range]{width:74px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="vig"></div>
+<div id="grain"></div>
+<div id="labels"></div>
+
+<div id="top">
+  <div id="brand"><i></i><span>DONKA</span><b>POWERTRAIN</b></div>
+  <h1>6.6L V8 TURBO DIESEL</h1>
+  <div id="sub">Common Rail · 32 клапана · VGT · 4 такта</div>
+  <div id="spec">
+    <span><b>V8</b> 90°</span>
+    <span>Ø <b>103</b> × <b>106</b> мм</span>
+    <span><b>6.6</b> л</span>
+    <span><b>445</b> л.с.</span>
+    <span><b>1235</b> Н·м</span>
+    <span>Порядок <b>1-8-4-3-6-5-7-2</b></span>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="gauges" class="panel">
+    <div class="g"><i>Обороты</i><b id="gRpm">0<s>об/м</s></b><div class="bar"><u id="bRpm"></u></div></div>
+    <div class="g"><i>Наддув</i><b id="gBoost">0.0<s>бар</s></b><div class="bar"><u id="bBoost"></u></div></div>
+    <div class="g"><i>Масло</i><b id="gOil">0.0<s>бар</s></b><div class="bar"><u id="bOil"></u></div></div>
+    <div class="g"><i>ОЖ</i><b id="gTemp">20<s>°C</s></b><div class="bar"><u id="bTemp"></u></div></div>
+  </div>
+  <div id="firing" class="panel">
+    <div class="title">Очередь<br>вспышек</div>
+    <div id="cylgrid"></div>
+  </div>
+</div>
+
+<div id="dock" class="panel">
+  <button id="run" class="btn"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor" stroke="none"/></svg><span>ЗАПУСК</span></button>
+  <div class="sl"><label>Обороты</label><input id="sRpm" type="range" min="700" max="4600" step="10" value="850"><output id="oRpm">850</output></div>
+  <div class="sl"><label>Газ</label><input id="sThr" type="range" min="0" max="100" step="1" value="0"><output id="oThr">0%</output></div>
+  <div class="sep"></div>
+  <div id="views">
+    <button class="btn v on" data-view="iso">Общий</button>
+    <button class="btn v" data-view="front">Фасад</button>
+    <button class="btn v" data-view="side">Сбоку</button>
+    <button class="btn v" data-view="rear">Зад</button>
+    <button class="btn v" data-view="top">Сверху</button>
+    <button class="btn v" data-view="turbo">Турбо</button>
+    <button class="btn v" data-view="head">ГБЦ</button>
+  </div>
+  <div class="sep"></div>
+  <button class="btn" id="tCut"><svg viewBox="0 0 24 24"><path d="M3 12h7M14 12h7M12 3v18"/></svg>Разрез</button>
+  <button class="btn" id="tExp"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M19 19l-4-4M19 5l-4 4M5 19l4-4"/></svg>Разборка</button>
+  <button class="btn" id="tLab"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Детали</button>
+  <button class="btn on" id="tSpin"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Облёт</button>
+  <button class="btn on" id="tSnd"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 0 1 0 6M20 6a8 8 0 0 1 0 12"/></svg>Звук</button>
+</div>
+
+<div id="hint"><b>ЛКМ</b> — вращение &nbsp;·&nbsp; <b>колесо</b> — зум &nbsp;·&nbsp; <b>ПКМ</b> — сдвиг<br><b>1–7</b> — ракурсы &nbsp;·&nbsp; <b>Space</b> — пуск/стоп</div>
+
+<div id="loader"><div class="ring"></div><div id="loadTxt">Сборка двигателя…</div><div class="p"><u id="loadBar"></u></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script>if(!window.THREE){document.write('<script src="https://unpkg.com/three@0.159.0/build/three.min.js"><\/script>');}</script>
+<script>
+'use strict';
+/* ============================================================
+   DONKA POWERTRAIN · 6.6L V8 TURBO DIESEL
+   Three.js r159 · геометрия, текстуры и звук — процедурные
+   ============================================================ */
+/* ---------- 1. ЯДРО ---------- */
+const T = THREE, PI = Math.PI, TAU = PI * 2, DEG = PI / 180;
+const clamp = (v,a,b)=> v<a?a:(v>b?b:v), lerp = (a,b,t)=> a+(b-a)*t;
+const $ = s => document.querySelector(s);
+
+const canvas = $('#gl');
+const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:true, preserveDrawingBuffer:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = T.SRGBColorSpace;
+const MAXA = renderer.capabilities.getMaxAnisotropy();
+
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(34, innerWidth/innerHeight, 1, 4000);
+const engine = new T.Group(); scene.add(engine);
+
+/* ---------- свет ---------- */
+const keyL = new T.DirectionalLight(0xfff1e0, 2.5); keyL.position.set(58, 96, 74); keyL.target.position.set(0, 12, 0);
+keyL.castShadow = true; keyL.shadow.mapSize.set(2048, 2048);
+keyL.shadow.camera.left = -64; keyL.shadow.camera.right = 64; keyL.shadow.camera.top = 64; keyL.shadow.camera.bottom = -64;
+keyL.shadow.camera.near = 30; keyL.shadow.camera.far = 300; keyL.shadow.bias = -0.0007; keyL.shadow.normalBias = 0.35;
+scene.add(keyL, keyL.target);
+const fillL = new T.DirectionalLight(0x9dc2ff, 0.75); fillL.position.set(-80, 34, -56); scene.add(fillL);
+const rimL  = new T.DirectionalLight(0xffd2a0, 1.15); rimL.position.set(-46, 62, 88);  scene.add(rimL);
+const undL  = new T.DirectionalLight(0x5a7ea8, 0.35); undL.position.set(10, -40, 20); scene.add(undL);
+scene.add(new T.HemisphereLight(0x93b6dc, 0x0b0e12, 0.42));
+
+/* ---------- студийная среда (equirect → PMREM) ---------- */
+(function(){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0,0,0,512);
+  gr.addColorStop(0,'#2b3746'); gr.addColorStop(.42,'#141c25'); gr.addColorStop(.52,'#0a0f15'); gr.addColorStop(1,'#05070a');
+  g.fillStyle = gr; g.fillRect(0,0,1024,512);
+  const soft = (x,y,rx,ry,col,a)=>{
+    const rg = g.createRadialGradient(0,0,0,0,0,rx);
+    rg.addColorStop(0,`rgba(${col},${a})`); rg.addColorStop(.45,`rgba(${col},${a*0.42})`); rg.addColorStop(1,`rgba(${col},0)`);
+    g.save(); g.translate(x,y); g.scale(1, ry/rx); g.fillStyle = rg; g.beginPath(); g.arc(0,0,rx,0,TAU); g.fill(); g.restore();
+  };
+  soft(512, 46, 400, 128, '255,251,242', 1.0);
+  soft(112, 206, 118, 190, '255,214,170', 0.92);
+  soft(905, 200, 126, 186, '150,200,255', 0.86);
+  soft(512, 268, 460, 34, '130,165,205', 0.22);
+  soft(512, 470, 380, 90, '40,64,92', 0.30);
+  const t = new T.CanvasTexture(c); t.mapping = T.EquirectangularReflectionMapping; t.colorSpace = T.SRGBColorSpace;
+  const pm = new T.PMREMGenerator(renderer);
+  scene.environment = pm.fromEquirectangular(t).texture;
+  pm.dispose(); t.dispose();
+})();
+
+/* ---------- пол и сетка ---------- */
+let FLOOR_MESH = null;
+(function(){
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const rg = g.createRadialGradient(128,128,10,128,128,128);
+  rg.addColorStop(0,'#ffffff'); rg.addColorStop(.55,'#9a9a9a'); rg.addColorStop(.85,'#2a2a2a'); rg.addColorStop(1,'#000000');
+  g.fillStyle = rg; g.fillRect(0,0,256,256);
+  FLOOR_MESH = new T.Mesh(new T.CircleGeometry(190, 72),
+    new T.MeshStandardMaterial({color:0x0d131a, roughness:0.42, metalness:0.55, transparent:true, alphaMap:new T.CanvasTexture(c), depthWrite:false, envMapIntensity:0.7}));
+  FLOOR_MESH.rotation.x = -PI/2; FLOOR_MESH.position.y = -23.3; FLOOR_MESH.receiveShadow = true; scene.add(FLOOR_MESH);
+  const grid = new T.GridHelper(320, 32, 0x1b2836, 0x131c26);
+  grid.position.y = -23.25; grid.material.transparent = true; grid.material.opacity = 0.32; grid.material.depthWrite = false; scene.add(grid);
+})();
+
+/* ---------- 2. ПРОЦЕДУРНЫЕ ТЕКСТУРЫ ---------- */
+function mkc(s){ const c = document.createElement('canvas'); c.width = c.height = s; return c; }
+function hash2(x,y,s){ let h = Math.imul(x|0,374761393) + Math.imul(y|0,668265263) + Math.imul(s|0,1442695041); h = Math.imul(h ^ (h>>>13), 1274126177); h ^= h>>>16; return (h>>>0)/4294967296; }
+function vn(x,y,px,py,s){
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x-xi, fy = y-yi;
+  const u = fx*fx*(3-2*fx), v = fy*fy*(3-2*fy);
+  const mx = (a,p)=> ((a%p)+p)%p;
+  const a = hash2(mx(xi,px),mx(yi,py),s), b = hash2(mx(xi+1,px),mx(yi,py),s);
+  const c = hash2(mx(xi,px),mx(yi+1,py),s), d = hash2(mx(xi+1,px),mx(yi+1,py),s);
+  const t = a+(b-a)*u, w = c+(d-c)*u; return t+(w-t)*v;
+}
+function fbm(u,v,px,py,s,oct){
+  let am = 0.5, sum = 0, nrm = 0, f = 1; oct = oct||4;
+  for(let i=0;i<oct;i++){ sum += am*vn(u*px*f, v*py*f, px*f, py*f, s+i*131); nrm += am; am *= 0.5; f *= 2; }
+  return sum/nrm;
+}
+function ptex(s, fn){
+  const c = mkc(s), g = c.getContext('2d'), im = g.createImageData(s,s), d = im.data;
+  for(let y=0;y<s;y++) for(let x=0;x<s;x++){
+    const i = (y*s+x)*4, o = fn(x/s, y/s, x, y);
+    d[i] = clamp(o[0],0,255); d[i+1] = clamp(o[1],0,255); d[i+2] = clamp(o[2],0,255); d[i+3] = 255;
+  }
+  g.putImageData(im,0,0); return c;
+}
+function tx(c, rx, ry, srgb){
+  const t = new T.CanvasTexture(c);
+  t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx||1, ry||1); t.anisotropy = MAXA;
+  if(srgb !== false) t.colorSpace = T.SRGBColorSpace;
+  return t;
+}
+const cAlu = ptex(512,(u,v)=>{
+  const n = fbm(u,v,6,6,11,5), f = fbm(u,v,40,40,3,2);
+  const pore = hash2(Math.floor(u*512), Math.floor(v*512), 9) > 0.987 ? -24 : 0;
+  const k = 0.80 + n*0.26 + f*0.055;
+  return [182*k+pore, 187*k+pore, 194*k+pore];
+});
+const cIron = ptex(512,(u,v)=>{
+  const n = fbm(u,v,9,9,29,5), f = fbm(u,v,56,56,7,3);
+  const pit = hash2(Math.floor(u*512), Math.floor(v*512), 5) > 0.975 ? -22 : 0;
+  const k = 0.66 + n*0.50 + f*0.13;
+  return [104*k+pit, 108*k+pit, 115*k+pit];
+});
+const cBrush = ptex(256,(u,v)=>{
+  const n = fbm(u,v,3,140,41,3), n2 = fbm(u,v,2,34,17,2);
+  const k = 0.84 + n*0.20 + n2*0.07;
+  return [205*k, 209*k, 215*k];
+});
+const cHeat = ptex(256,(u,v)=>{
+  const n = fbm(u,v,8,8,5,4);
+  const t = clamp(u + (n-0.5)*0.14, 0, 1);
+  const st = [[0,[86,58,40]],[.20,[124,88,56]],[.40,[128,110,94]],[.56,[98,94,94]],[.70,[72,84,108]],[.84,[88,94,104]],[1,[80,84,90]]];
+  let A = st[0], B = st[st.length-1];
+  for(let i=0;i<st.length-1;i++){ if(t>=st[i][0] && t<=st[i+1][0]){ A = st[i]; B = st[i+1]; break; } }
+  const f = (t-A[0])/Math.max(1e-4, B[0]-A[0]), k = 0.86 + n*0.28;
+  return [lerp(A[1][0],B[1][0],f)*k, lerp(A[1][1],B[1][1],f)*k, lerp(A[1][2],B[1][2],f)*k];
+});
+const cBelt = ptex(256,(u,v)=>{
+  const rib = 0.5 + 0.5*Math.cos(v*TAU*6), n = fbm(u,v,18,18,3,3);
+  const k = 0.16 + rib*0.12 + n*0.09;
+  return [k*255, k*258, k*268];
+});
+const cCarbon = ptex(256,(u,v)=>{
+  const n = fbm(u,v,10,10,77,4)*0.5 + 0.5*Math.abs(Math.sin((u+v)*46));
+  const k = 0.10 + n*0.10; return [k*255, k*262, k*272];
+});
+function decalTx(w, h, draw){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = MAXA; return t;
+}
+function aluPlate(g,w,h){
+  const gr = g.createLinearGradient(0,0,w,h);
+  gr.addColorStop(0,'#2a2e33'); gr.addColorStop(.5,'#1e2226'); gr.addColorStop(1,'#25292e');
+  g.fillStyle = gr; g.fillRect(0,0,w,h);
+  g.strokeStyle = 'rgba(190,205,220,.35)'; g.lineWidth = 3; g.strokeRect(4,4,w-8,h-8);
+  for(const p of [[18,18],[w-18,18],[18,h-18],[w-18,h-18]]){
+    g.beginPath(); g.arc(p[0],p[1],6,0,TAU); g.fillStyle = '#7d8791'; g.fill();
+    g.beginPath(); g.arc(p[0]-1.5,p[1]-1.5,2.5,0,TAU); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
+  }
+}
+
+/* ---------- 3. МАТЕРИАЛЫ ---------- */
+const M = {}, SHELL = [], std = o => new T.MeshStandardMaterial(o);
+M.block  = std({color:0xa9b0b8, map:tx(cAlu,3,3), bumpMap:tx(cAlu,3,3,false), bumpScale:0.055, metalness:0.86, roughness:0.50});
+M.head   = std({color:0xb4bbc2, map:tx(cAlu,2,2), bumpMap:tx(cAlu,2,2,false), bumpScale:0.045, metalness:0.88, roughness:0.44});
+M.cover  = std({color:0x262b32, map:tx(cAlu,2,2), bumpMap:tx(cAlu,2,2,false), bumpScale:0.020, metalness:0.62, roughness:0.46});
+M.pan    = std({color:0x9ba2aa, map:tx(cAlu,2,2), bumpMap:tx(cAlu,2,2,false), bumpScale:0.040, metalness:0.82, roughness:0.54});
+M.intake = std({color:0x99a1aa, map:tx(cAlu,2,2), bumpMap:tx(cAlu,2,2,false), bumpScale:0.040, metalness:0.84, roughness:0.48});
+M.front  = std({color:0xa3aab2, map:tx(cAlu,2,2), bumpMap:tx(cAlu,2,2,false), bumpScale:0.040, metalness:0.84, roughness:0.50});
+M.liner  = std({color:0x8d949c, metalness:0.95, roughness:0.18, side:T.DoubleSide});
+SHELL.push(M.block, M.head, M.cover, M.pan, M.intake, M.front, M.liner);
+M.exhSh   = std({color:0x5b6068, map:tx(cIron,2,2), bumpMap:tx(cIron,2,2,false), bumpScale:0.09, metalness:0.66, roughness:0.78});
+M.ironH   = std({color:0x767c85, map:tx(cIron,1.6,1.6), bumpMap:tx(cIron,1.6,1.6,false), bumpScale:0.07, metalness:0.72, roughness:0.62});
+M.exhaust = std({color:0xffffff, map:tx(cHeat,1,1), metalness:0.92, roughness:0.44});
+M.steel   = std({color:0xbcc3cb, map:tx(cBrush,2,1), metalness:1.0, roughness:0.22});
+M.steelD  = std({color:0x70777f, map:tx(cBrush,2,1), metalness:1.0, roughness:0.40});
+M.aluM    = std({color:0xe0e5eb, map:tx(cBrush,2,2), metalness:1.0, roughness:0.17});
+M.castM   = std({color:0xd2d8de, map:tx(cAlu,2,2), bumpMap:tx(cAlu,2,2,false), bumpScale:0.03, metalness:0.95, roughness:0.30});
+M.castMD  = std({color:0xd2d8de, map:tx(cAlu,2,2), bumpMap:tx(cAlu,2,2,false), bumpScale:0.03, metalness:0.95, roughness:0.30, side:T.DoubleSide});
+M.bolt    = std({color:0x9aa2ab, metalness:1.0, roughness:0.30});
+M.boltD   = std({color:0x50565d, metalness:1.0, roughness:0.42});
+M.copper  = std({color:0xc07a44, metalness:1.0, roughness:0.30});
+M.brass   = std({color:0xc9a349, metalness:1.0, roughness:0.28});
+M.rubber  = std({color:0x0e1013, roughness:0.93, metalness:0.0});
+M.belt    = std({color:0xffffff, map:tx(cBelt,14,1), metalness:0.05, roughness:0.86});
+M.plastic = std({color:0x14171c, map:tx(cCarbon,2,2), metalness:0.25, roughness:0.58});
+M.hose    = std({color:0x1558c4, roughness:0.52, metalness:0.08, bumpMap:tx(cCarbon,4,4,false), bumpScale:0.015});
+M.hoseB   = std({color:0x0d0f13, roughness:0.62, metalness:0.08});
+M.red     = std({color:0xb01a1a, roughness:0.42, metalness:0.25});
+M.filter  = std({color:0x1858b8, roughness:0.34, metalness:0.45});
+M.seal    = std({color:0x2a2d31, roughness:0.82});
+M.spring  = std({color:0x4b5259, metalness:1.0, roughness:0.36});
+M.valve   = std({color:0x8f959c, metalness:1.0, roughness:0.24});
+M.piston  = std({color:0xd3d8dd, map:tx(cBrush,1.5,1), metalness:1.0, roughness:0.22});
+M.cam     = std({color:0x7c848c, metalness:1.0, roughness:0.26});
+
+/* ---------- 4. ГЕОМЕТРИЯ-ХЕЛПЕРЫ ---------- */
+const GC = new Map();
+function cached(k, fn){ let g = GC.get(k); if(!g){ g = fn(); GC.set(k,g); } return g; }
+function rrect(w, h, r){
+  const s = new T.Shape(), x = -w/2, y = -h/2; r = Math.min(r, w/2-0.001, h/2-0.001);
+  s.moveTo(x+r,y); s.lineTo(x+w-r,y); s.quadraticCurveTo(x+w,y,x+w,y+r); s.lineTo(x+w,y+h-r);
+  s.quadraticCurveTo(x+w,y+h,x+w-r,y+h); s.lineTo(x+r,y+h); s.quadraticCurveTo(x,y+h,x,y+h-r);
+  s.lineTo(x,y+r); s.quadraticCurveTo(x,y,x+r,y); return s;
+}
+function rbox(w,h,d,r,bs){
+  r = (r===undefined) ? 0.5 : r; bs = bs||2;
+  return cached('rb'+w+'_'+h+'_'+d+'_'+r, ()=>{
+    const b = Math.min(r, w/2-0.01, h/2-0.01, d/2-0.01);
+    const sh = rrect(w-2*b, h-2*b, Math.max(0.02, Math.min(w,h)/2-b));
+    const g = new T.ExtrudeGeometry(sh, {depth:d-2*b, bevelEnabled:true, bevelSize:b, bevelThickness:b, bevelSegments:bs, steps:1, curveSegments:bs});
+    g.translate(0,0,-(d-2*b)/2); g.computeVertexNormals(); return g;
+  });
+}
+function extrude(shape, depth, bevel){
+  const b = bevel||0;
+  const g = new T.ExtrudeGeometry(shape, {depth:Math.max(0.02,depth-2*b), bevelEnabled:b>0, bevelSize:b, bevelThickness:b, bevelSegments:2, steps:1, curveSegments:8});
+  g.translate(0,0,-Math.max(0.02,depth-2*b)/2); return g;
+}
+function extrX(shape, depth, bevel){ const g = extrude(shape, depth, bevel); g.rotateY(PI/2); return g; }
+function cylX(rt,rb,h,seg,open){ const g = new T.CylinderGeometry(rt,rb,h,seg||24,1,!!open); g.rotateZ(PI/2); return g; }
+function cylZ(rt,rb,h,seg,open){ const g = new T.CylinderGeometry(rt,rb,h,seg||24,1,!!open); g.rotateX(PI/2); return g; }
+function cylY(rt,rb,h,seg,open){ return new T.CylinderGeometry(rt,rb,h,seg||24,1,!!open); }
+function lathe(pts, seg){ const g = new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])), seg||36); g.computeVertexNormals(); return g; }
+function torusX(r,t,rs,ts,arc){ const g = new T.TorusGeometry(r,t,rs,ts,arc); g.rotateY(PI/2); return g; }
+function mk(geo, mat, x, y, z){ const m = new T.Mesh(geo, mat); m.position.set(x||0, y||0, z||0); m.castShadow = true; m.receiveShadow = true; return m; }
+function mkN(geo, mat, x, y, z){ const m = mk(geo, mat, x, y, z); m.castShadow = false; return m; }
+function rot(m, rx, ry, rz){ m.rotation.set(rx||0, ry||0, rz||0); return m; }
+function add(p, ...ms){ for(const m of ms) p.add(m); return p; }
+function tubeFrom(pts, r, mat, seg, rad, closed){
+  const cv = new T.CatmullRomCurve3(pts.map(p => Array.isArray(p) ? new T.Vector3(p[0],p[1],p[2]) : p), !!closed, 'catmullrom', 0.35);
+  return mk(new T.TubeGeometry(cv, seg||26, r, rad||10, !!closed), mat);
+}
+function mergeGeo(list){
+  const pos = [], nor = [], uv = [];
+  for(const g0 of list){
+    const g = g0.index ? g0.toNonIndexed() : g0;
+    const p = g.attributes.position.array, n = g.attributes.normal.array, u = g.attributes.uv ? g.attributes.uv.array : null;
+    for(let i=0;i<p.length;i++){ pos.push(p[i]); nor.push(n[i]); }
+    if(u) for(let i=0;i<u.length;i++) uv.push(u[i]); else for(let i=0;i<p.length/3*2;i++) uv.push(0);
+  }
+  const out = new T.BufferGeometry();
+  out.setAttribute('position', new T.Float32BufferAttribute(pos,3));
+  out.setAttribute('normal',   new T.Float32BufferAttribute(nor,3));
+  out.setAttribute('uv',       new T.Float32BufferAttribute(uv,2));
+  return out;
+}
+function gearShape(rOut, rRoot, teeth, holeR){
+  const s = new T.Shape(), step = TAU/teeth;
+  for(let i=0;i<teeth;i++){
+    const a0 = i*step;
+    const p = [[a0, rRoot], [a0+step*0.20, rRoot], [a0+step*0.30, rOut], [a0+step*0.55, rOut], [a0+step*0.65, rRoot]];
+    for(const q of p){ const x = Math.cos(q[0])*q[1], y = Math.sin(q[0])*q[1]; if(i===0 && q[0]===a0) s.moveTo(x,y); else s.lineTo(x,y); }
+  }
+  s.closePath();
+  if(holeR){ const h = new T.Path(); h.absarc(0,0,holeR,0,TAU,true); s.holes.push(h); }
+  return s;
+}
+function pulleyGeo(r, w, grooves, hubR){
+  const P = [], gw = w/grooves; hubR = hubR||1.0;
+  P.push(new T.Vector2(hubR, -w/2)); P.push(new T.Vector2(r, -w/2));
+  for(let i=0;i<grooves;i++){
+    const y0 = -w/2 + i*gw;
+    P.push(new T.Vector2(r, y0+gw*0.08)); P.push(new T.Vector2(r-0.5, y0+gw*0.5)); P.push(new T.Vector2(r, y0+gw*0.92));
+  }
+  P.push(new T.Vector2(r, w/2)); P.push(new T.Vector2(hubR, w/2));
+  const g = new T.LatheGeometry(P, 44); g.rotateZ(PI/2); g.computeVertexNormals(); return g;
+}
+function boltGeom(){
+  return cached('bolt', ()=>{
+    const h = new T.CylinderGeometry(1, 1, 0.5, 6, 1); h.translate(0, 0.30, 0);
+    const ch = new T.CylinderGeometry(0.84, 0.84, 0.09, 6, 1); ch.translate(0, 0.57, 0);
+    const w = new T.CylinderGeometry(1.28, 1.28, 0.09, 12, 1); w.translate(0, 0.05, 0);
+    const s = new T.CylinderGeometry(0.5, 0.5, 1.4, 8, 1); s.translate(0, -0.7, 0);
+    return mergeGeo([h, ch, w, s]);
+  });
+}
+function BoltSet(parent){ this.parent = parent; this.items = []; }
+BoltSet.prototype.add = function(x,y,z, dx,dy,dz, s){ this.items.push([x,y,z, dx,dy,dz, s||0.75]); return this; };
+BoltSet.prototype.ring = function(cx,cy,cz, R, n, dx,dy,dz, s, axis){
+  for(let i=0;i<n;i++){ const a = i/n*TAU;
+    if(axis==='x') this.add(cx, cy+Math.cos(a)*R, cz+Math.sin(a)*R, dx,dy,dz, s);
+    else this.add(cx+Math.cos(a)*R, cy+Math.sin(a)*R, cz, dx,dy,dz, s);
+  }
+  return this;
+};
+BoltSet.prototype.line = function(x0,y0,z0, x1,y1,z1, n, dx,dy,dz, s){
+  for(let i=0;i<n;i++){ const t = n===1?0:i/(n-1); this.add(lerp(x0,x1,t), lerp(y0,y1,t), lerp(z0,z1,t), dx,dy,dz, s); }
+  return this;
+};
+BoltSet.prototype.build = function(mat){
+  if(!this.items.length) return;
+  const im = new T.InstancedMesh(boltGeom(), mat||M.bolt, this.items.length);
+  const q = new T.Quaternion(), up = new T.Vector3(0,1,0), v = new T.Vector3(), p = new T.Vector3(), sc = new T.Vector3(), m4 = new T.Matrix4();
+  this.items.forEach((it,i)=>{
+    v.set(it[3],it[4],it[5]).normalize(); q.setFromUnitVectors(up, v);
+    p.set(it[0],it[1],it[2]); sc.setScalar(it[6]); m4.compose(p,q,sc); im.setMatrixAt(i, m4);
+  });
+  im.instanceMatrix.needsUpdate = true; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+  this.parent.add(im);
+};
+
+/* ---------- 5. ОРБИТАЛЬНАЯ КАМЕРА ---------- */
+const CAM  = {th:0.86, ph:1.16, d:136, tx:0, ty:11, tz:0};
+const CAMT = {th:0.86, ph:1.16, d:136, tx:0, ty:11, tz:0};
+const VIEWS = {
+  iso:   {th:0.86, ph:1.16, d:136, tx:0,   ty:11, tz:0},
+  front: {th:PI/2, ph:1.30, d:118, tx:8,   ty:10, tz:0},
+  side:  {th:0.05, ph:1.30, d:124, tx:0,   ty:11, tz:0},
+  rear:  {th:-2.30,ph:1.20, d:116, tx:-8,  ty:12, tz:0},
+  top:   {th:0.55, ph:0.32, d:142, tx:0,   ty:12, tz:0},
+  turbo: {th:-2.45,ph:1.10, d:58,  tx:-30, ty:20, tz:-2},
+  head:  {th:1.10, ph:0.70, d:60,  tx:0,   ty:30, tz:6}
+};
+let userAct = 0, autoOrbit = true;
+function setView(v, instant){
+  const a = VIEWS[v]; if(!a) return;
+  Object.assign(CAMT, a);
+  if(instant) Object.assign(CAM, a);
+  document.querySelectorAll('#views .btn').forEach(b=>b.classList.toggle('on', b.dataset.view===v));
+}
+(function(){
+  const ptrs = new Map(); let mode = null, lx = 0, ly = 0, pinch = 0;
+  canvas.addEventListener('pointerdown', e=>{
+    try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+    ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(ptrs.size === 1){ mode = (e.button === 2 || e.shiftKey) ? 'pan' : 'rot'; lx = e.clientX; ly = e.clientY; }
+    else if(ptrs.size === 2){ const a = [...ptrs.values()]; pinch = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); mode = 'pinch'; }
+  });
+  canvas.addEventListener('pointermove', e=>{
+    if(!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(mode === 'pinch' && ptrs.size === 2){
+      const a = [...ptrs.values()], d = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y);
+      if(pinch > 0) CAMT.d = clamp(CAMT.d * pinch / Math.max(1, d), 34, 330);
+      pinch = d; return;
+    }
+    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    if(mode === 'rot'){ CAMT.th -= dx * 0.0062; CAMT.ph = clamp(CAMT.ph - dy * 0.0055, 0.10, 1.63); }
+    else if(mode === 'pan'){
+      const s = CAM.d * 0.0015, rx = Math.cos(CAM.th), rz = -Math.sin(CAM.th);
+      CAMT.tx -= dx * s * rx; CAMT.tz -= dx * s * rz; CAMT.ty += dy * s;
+    }
+    userAct = 0.9;
+  });
+  const up = e=>{
+    ptrs.delete(e.pointerId);
+    if(ptrs.size === 0) mode = null;
+    else if(ptrs.size === 1){ const p = [...ptrs.values()][0]; lx = p.x; ly = p.y; mode = 'rot'; }
+  };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', e=>{ e.preventDefault(); CAMT.d = clamp(CAMT.d * Math.exp(e.deltaY * 0.0011), 34, 330); userAct = 0.9; }, {passive:false});
+  canvas.addEventListener('contextmenu', e=>e.preventDefault());
+})();
+function updateCam(dt){
+  if(userAct > 0) userAct -= dt;
+  if(autoOrbit && userAct <= 0) CAMT.th += dt * 0.055;
+  const k = 1 - Math.exp(-dt * 9);
+  CAM.th = lerp(CAM.th, CAMT.th, k); CAM.ph = lerp(CAM.ph, CAMT.ph, k);
+  CAM.d = lerp(CAM.d, CAMT.d, k); CAM.tx = lerp(CAM.tx, CAMT.tx, k);
+  CAM.ty = lerp(CAM.ty, CAMT.ty, k); CAM.tz = lerp(CAM.tz, CAMT.tz, k);
+  const sp = Math.sin(CAM.ph), cp = Math.cos(CAM.ph);
+  camera.position.set(CAM.tx + CAM.d*sp*Math.sin(CAM.th), CAM.ty + CAM.d*cp, CAM.tz + CAM.d*sp*Math.cos(CAM.th));
+  camera.lookAt(CAM.tx, CAM.ty, CAM.tz);
+}
+function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+/*__NEXT__*/
+
+/* ============================================================
+   6. КОНФИГУРАЦИЯ ДВИГАТЕЛЯ
+   ============================================================ */
+const CFG = {
+  r: 5.3, rod: 17.6, crankR: 2.75, mainR: 3.05, pinR: 1.35,
+  boreR: 5.2, linerR: 5.62,
+  cylX: [-16.5, -5.5, 5.5, 16.5], halfLen: 26,
+  deck: 28.3, headTop: 37.65, headT: 9.3, blockW: 13.2, headW: 13.6,
+  alpha: [45, 135, 315, 225],                   // углы шатунных шеек (крестовой вал)
+  fire: [0, 630, 270, 180, 450, 360, 540, 90],  // угол ВМТ рабочего хода по № цилиндра
+  order: [1, 8, 4, 3, 6, 5, 7, 2],
+  mains: [-23, -11.5, 0, 11.5, 23],
+  camY: 8, camBase: 2.4, camLift: 0.8,
+  lifterX: 5.8, rockX: 2.9, rockY: 39.1,
+  beltX: 38, gearX: 27,
+  exDur: 220, inDur: 210, exPeak: 270, inPeak: 455
+};
+const CYL = [];
+for (let i=0;i<4;i++){
+  CYL.push({n:1+2*i, bank:0, i, x:CFG.cylX[i], phi:CFG.fire[2*i],   alpha:CFG.alpha[i]});
+  CYL.push({n:2+2*i, bank:1, i, x:CFG.cylX[i], phi:CFG.fire[2*i+1], alpha:CFG.alpha[i]});
+}
+const BK = [{ang:+45*DEG, inner:-1}, {ang:-45*DEG, inner:+1}];
+const LIFTER_Z = 5.657, LIFTER_Y = 8.06;
+
+/* ---------- все группы создаются СРАЗУ ---------- */
+const G = {}, parts = {pistons:[], pulleys:[], wheels:[], exp:[], cut:[]};
+G.block = new T.Group();
+G.crank = new T.Group();
+G.cam   = new T.Group(); G.cam.position.set(0, CFG.camY, 0);
+G.intake= new T.Group();
+G.exh   = [new T.Group(), new T.Group()];
+G.turbo = new T.Group();
+G.acc   = new T.Group();
+G.pan   = new T.Group();
+G.front = new T.Group();
+G.fuel  = new T.Group();
+G.stand = new T.Group();
+G.bank  = [new T.Group(), new T.Group()];
+G.rail  = [new T.Group(), new T.Group()];
+G.head  = [new T.Group(), new T.Group()];
+G.cover = [new T.Group(), new T.Group()];
+for (let b=0;b<2;b++){
+  G.bank[b].rotation.x = BK[b].ang;
+  G.bank[b].add(G.head[b], G.cover[b], G.rail[b]);
+  engine.add(G.bank[b]);
+}
+engine.add(G.block, G.crank, G.cam, G.intake, G.exh[0], G.exh[1], G.turbo, G.acc, G.pan, G.front, G.fuel, G.stand);
+function exp(obj, dx,dy,dz){ parts.exp.push({o:obj, x:dx, y:dy, z:dz, bx:obj.position.x, by:obj.position.y, bz:obj.position.z}); }
+
+/* ============================================================
+   7. БЛОК ЦИЛИНДРОВ
+   ============================================================ */
+add(G.block,
+  mk(rbox(52, 19.9, 24.4, 1.8, 2), M.block, 0, 0.45, 0),
+  mk(rbox(53.8, 1.5, 26.4, 0.5, 2), M.block, 0, -9.85, 0)
+);
+[-18, -6, 6, 18].forEach(x=>{
+  add(G.block, mk(rbox(1.6, 9, 1.2, 0.35), M.block, x, 3.2, 12.3), mk(rbox(1.6, 9, 1.2, 0.35), M.block, x, 3.2, -12.3));
+});
+[[-13.5,12.2],[13.5,12.2],[-13.5,-12.2],[13.5,-12.2]].forEach(p=>{
+  add(G.block, mk(rbox(8.6, 7.6, 1.7, 0.6), M.block, p[0], 0.2, p[1]));
+});
+const bsB = new BoltSet(G.block);
+[-18, 0, 18].forEach(x=>{ [1,-1].forEach(s=>{
+  add(G.block, mk(cylZ(2.45, 2.45, 0.7, 20), M.steelD, x, 2.2, s*12.2));
+  add(G.block, mk(cylZ(1.75, 1.75, 0.9, 18), M.steel, x, 2.2, s*12.6));
+});});
+CFG.mains.forEach(x=>{
+  add(G.block, mk(rbox(3.6, 4.6, 15, 0.9, 2), M.ironH, x, -4.3, 0));
+  bsB.add(x, -6.6, 5.6, 0,-1,0, 0.85).add(x, -6.6, -5.6, 0,-1,0, 0.85);
+});
+bsB.build(M.boltD);
+[-1,1].forEach(s=>{
+  add(G.block, mk(rbox(3.2, 9.5, 6.5, 0.8), M.block, s*21, -2, 15.4));
+  add(G.block, mk(cylY(1.5, 1.5, 1.4, 16), M.steelD, s*21, -7.2, 17.6));
+});
+
+/* ============================================================
+   8. КОЛЕНВАЛ, МАХОВИК, ШЕСТЕРНИ
+   ============================================================ */
+CFG.mains.forEach(x=> add(G.crank, mk(cylX(CFG.mainR, CFG.mainR, 3.9, 30), M.steel, x, 0, 0)));
+function makeWeb(alphaDeg, th){
+  const g = new T.Group();
+  const sh = new T.Shape(); sh.moveTo(0,0); sh.absarc(0, 0, 7.35, PI+0.92, PI-0.92, true); sh.closePath();
+  const sec = extrude(sh, th, 0.3); sec.rotateY(PI/2);
+  add(g, mk(sec, M.steelD, 0, 0, 0));
+  add(g, mk(rbox(th, 10.6, 4.7, 0.5, 2), M.steelD, 0, 2.7, 0));
+  add(g, mk(cylX(3.45, 3.45, th, 26), M.steelD, 0, CFG.r, 0));
+  add(g, mk(cylX(4.1, 4.1, th, 26), M.steelD, 0, 0, 0));
+  g.rotation.x = alphaDeg*DEG;
+  return g;
+}
+for (let i=0;i<4;i++){
+  const a = CFG.alpha[i], x = CFG.cylX[i];
+  const w1 = makeWeb(a, 1.55), w2 = makeWeb(a, 1.55);
+  w1.position.x = x - 2.15; w2.position.x = x + 2.15;
+  add(G.crank, w1, w2, mk(cylX(CFG.crankR, CFG.crankR, 3.5, 28), M.steel, x, CFG.r*Math.cos(a*DEG), CFG.r*Math.sin(a*DEG)));
+}
+add(G.crank, mk(cylX(2.6, 2.6, 15.0, 26), M.steel, 32.6, 0, 0), mk(cylX(4.4, 4.4, 3.0, 30), M.steelD, 39.6, 0, 0));
+add(G.crank, mkN(pulleyGeo(9.6, 5.2, 6, 3.0), M.steelD, CFG.beltX, 0, 0));
+add(G.crank, mkN(torusX(8.15, 0.6, 8, 44), M.rubber, CFG.beltX, 0, 0));
+add(G.crank, mkN(cylX(6.1, 6.1, 1.1, 30), M.steelD, CFG.beltX-2.5, 0, 0));
+for(let i=0;i<6;i++){ const a = i/6*TAU + 0.3; add(G.crank, mkN(cylX(0.5,0.5,0.9,8), M.bolt, CFG.beltX-3.1, Math.cos(a)*4.6, Math.sin(a)*4.6)); }
+const flywheel = new T.Group(); flywheel.position.x = -28.3; G.crank.add(flywheel);
+add(flywheel,
+  mk(cylX(14.2, 14.2, 2.0, 48), M.steelD, 0, 0, 0),
+  mk(cylX(11.2, 11.2, 0.35, 40), M.steel, -1.2, 0, 0),
+  mk(cylX(5.2, 5.2, 3.4, 26), M.steelD, 1.6, 0, 0),
+  mkN(extrX(gearShape(16.1, 14.7, 76, 0), 1.8, 0.12), M.steelD, 0, 0, 0)
+);
+const bsFly = new BoltSet(flywheel);
+bsFly.ring(-1.4, 0, 0, 8.4, 8, -1,0,0, 0.85, 'x'); bsFly.build(M.boltD);
+add(G.crank, mkN(extrX(gearShape(2.95, 2.35, 16, 1.2), 1.7, 0.1), M.steelD, CFG.gearX, 0, 0));
+
+/* ============================================================
+   9. ПОРШНИ И ШАТУНЫ
+   ============================================================ */
+const pistonGeo = cached('piston', ()=>{
+  const P = [[0,-2.0],[4.6,-2.0],[4.95,-1.35],[4.98,-0.4],[4.98,3.55],[4.86,4.42],[4.2,4.6],
+             [3.5,4.15],[3.05,3.25],[2.15,2.72],[1.1,2.6],[0,2.58]];
+  const g = lathe(P, 40); g.computeVertexNormals(); return g;
+});
+for (const c of CYL){
+  const bank = G.bank[c.bank];
+  const pg = new T.Group(); pg.position.set(c.x, 0, 0); bank.add(pg);
+  add(pg, mk(pistonGeo, M.piston, 0, 0, 0));
+  [3.85, 3.15, 2.25].forEach((y,i)=> add(pg, mkN(cylY(5.03, 5.03, i===2?0.42:0.3, 36, true), i===2 ? M.steelD : M.spring, 0, y, 0)));
+  add(pg, mkN(cylX(CFG.pinR, CFG.pinR, 6.6, 20), M.steel, 0, 0, 0));
+  c.pistonGrp = pg;
+
+  const rg = new T.Group(); engine.add(rg); c.rodGrp = rg;
+  add(rg, mk(new T.TorusGeometry(2.95, 0.85, 12, 26), M.steel, 0, -CFG.rod/2, 0));
+  add(rg, mk(rbox(2.4, 3.4, 3.3, 0.4), M.steel, 0, -CFG.rod/2 - 2.2, 0));
+  add(rg, mk(rbox(1.85, CFG.rod-6.2, 2.35, 0.4, 2), M.steel, 0, 0.2, 0));
+  add(rg, mk(rbox(2.9, 0.6, 2.0, 0.2), M.steel, 0, -CFG.rod/2+3.4, 0));
+  add(rg, mk(new T.TorusGeometry(1.55, 0.6, 10, 22), M.steel, 0, CFG.rod/2, 0));
+  const rb = new BoltSet(rg);
+  rb.add(1.85, -CFG.rod/2-2.0, 0, 0,-1,0, 0.62).add(-1.85, -CFG.rod/2-2.0, 0, 0,-1,0, 0.62);
+  rb.build(M.boltD);
+
+  c.glowMat = new T.MeshBasicMaterial({color:0xff8a2a, transparent:true, opacity:0, blending:T.AdditiveBlending, depthWrite:false});
+  c.glow = mk(new T.SphereGeometry(4.2, 16, 12), c.glowMat, c.x, 26.6, 0);
+  c.glow.castShadow = false; c.glow.receiveShadow = false; bank.add(c.glow);
+  parts.pistons.push(c);
+}
+
+/* ============================================================
+   10. БАНКИ, ГБЦ, ГРМ
+   ============================================================ */
+function camLobeGeo(){
+  return cached('camLobe', ()=>{
+    const N = 56, base = CFG.camBase, lift = CFG.camLift, w = 62*DEG;
+    const s = new T.Shape();
+    for(let i=0;i<=N;i++){
+      const a = i/N*TAU; let d = a - PI/2; while(d > PI) d -= TAU; while(d < -PI) d += TAU;
+      const k = Math.abs(d) < w ? 0.5*(1+Math.cos(PI*d/w)) : 0;
+      const r = base + lift*Math.pow(k, 1.5);
+      const x = Math.cos(a)*r, y = Math.sin(a)*r;
+      if(i) s.lineTo(x,y); else s.moveTo(x,y);
+    }
+    return extrX(s, 1.5, 0.16);
+  });
+}
+/* винтовая пружина: наследник Curve через Object.create (Curve в r159 — ES6-класс) */
+function helixCurve(rad, h, turns){
+  const c = Object.create(T.Curve.prototype);
+  c.type = 'HelixCurve'; c.arcLengthDivisions = 300;
+  c.getPoint = function(t, target){
+    const a = t*turns*TAU, p = target || new T.Vector3();
+    return p.set(Math.cos(a)*rad, t*h, Math.sin(a)*rad);
+  };
+  return c;
+}
+const springGeo = new T.TubeGeometry(helixCurve(0.8, 3.0, 5.5), 66, 0.2, 5, false);
+const valveGeo = (function(){
+  const P = [[0,0],[1.44,0],[1.5,0.26],[1.02,0.72],[0.44,1.02],[0.36,9.1],[0.3,9.52],[0,9.52]];
+  const g = lathe(P, 22); g.computeVertexNormals(); return g;
+})();
+const SPRING_Y = 33.5, SPRING_H = 3.0, VALVE_Y = 28.62, VALVE_MAX = 0.83;
+
+for (let b=0;b<2;b++){
+  const bank = G.bank[b], head = G.head[b], cover = G.cover[b], rail = G.rail[b], inner = BK[b].inner;
+
+  add(bank, mk(rbox(52, 22.3, CFG.blockW, 1.3, 2), M.block, 0, 17.5, 0));
+  for (let i=0;i<4;i++) add(bank, mk(cylY(CFG.linerR, CFG.linerR, 12.2, 36, true), M.liner, CFG.cylX[i], 22.4, 0));
+  [-22,-11,0,11,22].forEach(x=> add(bank, mk(rbox(1.7, 15, 1.3, 0.4), M.block, x, 15.5, -inner*6.95)));
+  [-1,1].forEach(s=> add(bank, mk(rbox(7.0, 2.4, 3.0, 0.7), M.block, s*19, 11.5, -inner*7.9)));
+
+  add(head, mk(rbox(52, CFG.headT, CFG.headW, 1.5, 2), M.head, 0, CFG.deck + CFG.headT/2, 0));
+  add(head, mkN(rbox(52, 0.42, CFG.headW + 0.3, 0.2), M.copper, 0, CFG.deck - 0.22, 0));
+  const hb = new BoltSet(head);
+  [-22.5,-16.5,-5.5,5.5,16.5,22.5].forEach(x=>{ hb.add(x, CFG.headTop, 5.2, 0,1,0, 0.9); hb.add(x, CFG.headTop, -5.2, 0,1,0, 0.9); });
+  hb.build(M.boltD);
+  for (let i=0;i<4;i++){
+    const x = CFG.cylX[i];
+    add(head, mkN(cylZ(2.1, 2.1, 1.7, 20, true), M.steelD, x, 32.7, inner*6.55));
+    add(head, mk(rbox(6.0, 5.6, 0.55, 0.3), M.head, x, 32.7, inner*6.95));
+    add(head, mkN(cylZ(2.3, 2.3, 1.7, 20, true), M.steelD, x, 32.4, -inner*6.55));
+    add(head, mk(rbox(6.3, 6.1, 0.55, 0.3), M.head, x, 32.4, -inner*6.95));
+    add(head, mkN(cylZ(0.5, 0.5, 3.0, 10), M.brass, x, 30.7, -inner*7.4));
+    add(head, mkN(cylZ(0.8, 0.8, 0.9, 12), M.plastic, x, 30.7, -inner*8.8));
+  }
+  exp(head, 0, 17, 0);
+
+  for (const c of CYL){
+    if(c.bank !== b) continue;
+    c.valves = []; c.rockers = []; c.pushrods = []; c.lifters = []; c.bridges = [];
+    for (let zi=0; zi<2; zi++){
+      const z = zi ? 1.95 : -1.95;
+      const isIntake = (Math.sign(z) === inner);
+      for (let xi=0; xi<2; xi++){
+        const vx = c.x + (xi ? 1.55 : -1.55);
+        const vg = new T.Group(); vg.position.set(vx, VALVE_Y, z); head.add(vg);
+        add(vg, mkN(valveGeo, M.valve, 0, 0, 0));
+        add(vg, mkN(cylY(1.02, 1.02, 0.28, 16), M.steelD, 0, 7.98, 0));
+        const sp = mkN(springGeo, M.spring, vx, SPRING_Y, z); head.add(sp);
+        c.valves.push({g:vg, sp, z, x:vx});
+      }
+      const br = mkN(rbox(3.55, 0.46, 1.05, 0.18), M.steelD, c.x, 38.32, z); head.add(br);
+      c.bridges.push({m:br, base:38.32});
+      const rk = new T.Group(); rk.position.set(c.x - CFG.rockX, CFG.rockY, z); head.add(rk);
+      add(rk, mk(rbox(6.2, 0.82, 0.92, 0.28), M.steelD, 0.08, 0, 0));
+      add(rk, mk(cylZ(0.86, 0.86, 1.45, 16), M.steelD, 0, 0, 0));
+      add(rk, mkN(cylY(0.6, 0.6, 0.5, 12), M.steel, -2.9, -0.5, 0));
+      add(rk, mkN(rbox(1.5, 0.5, 1.15, 0.2), M.steel, 3.0, -0.5, 0));
+      c.rockers.push({g:rk, z, intake:isIntake});
+      const lz = LIFTER_Z*inner, lx = c.x - CFG.lifterX + (zi ? -0.95 : 0.95);
+      const lg = new T.Group(); lg.position.set(lx, LIFTER_Y, lz); bank.add(lg);
+      add(lg, mk(cylY(0.94, 0.94, 5.2, 18), M.steelD, 0, 2.6, 0));
+      add(lg, mk(cylY(0.72, 0.72, 0.5, 12), M.steel, 0, 5.3, 0));
+      c.lifters.push({g:lg, intake:isIntake, x:lx});
+      const rx = c.x - CFG.rockX - 2.9, ry = CFG.rockY - 0.6;
+      const p0 = new T.Vector3(lx, LIFTER_Y + 5.4, lz), p1 = new T.Vector3(rx, ry, z);
+      const d = p1.clone().sub(p0), len = d.length(); d.normalize();
+      const pg = new T.Group(); pg.position.copy(p0); bank.add(pg);
+      const pm = mkN(new T.CylinderGeometry(0.4, 0.4, len, 10), M.steel, 0, 0, 0);
+      pm.position.copy(d).multiplyScalar(len/2);
+      pm.quaternion.setFromUnitVectors(new T.Vector3(0,1,0), d);
+      pg.add(pm);
+      c.pushrods.push({g:pg, intake:isIntake, base:p0.clone()});
+      const thMax = c.phi + (isIntake ? CFG.inPeak : CFG.exPeak);
+      const gamma = b === 0 ? 45 : -45;
+      const lobe = mkN(camLobeGeo(), M.cam, lx, 0, 0);
+      lobe.rotation.x = (gamma - thMax/2)*DEG;
+      G.cam.add(lobe);
+    }
+    const inj = new T.Group(); bank.add(inj);
+    add(inj, mk(cylY(0.95, 0.95, 15.4, 16), M.steelD, c.x, 37.2, 0));
+    add(inj, mkN(cylY(0.62, 0.38, 1.7, 12), M.steel, c.x, 29.2, 0));
+    add(inj, mkN(rbox(2.3, 1.7, 1.5, 0.25), M.plastic, c.x, 45.35, 0));
+    add(inj, mkN(cylY(0.4, 0.4, 1.2, 8), M.brass, c.x, 46.4, 0));
+    add(inj, mk(cylY(1.85, 1.85, 1.3, 16), M.cover, c.x, 43.95, 0));
+  }
+
+  [-1.95, 1.95].forEach(z=>{
+    add(head, mkN(cylX(0.52, 0.52, 50, 12), M.steelD, 0, CFG.rockY, z));
+    for(let i=0;i<5;i++) add(head, mk(rbox(1.5, 1.9, 1.7, 0.3), M.head, -22 + i*11, CFG.rockY - 0.7, z));
+  });
+
+  add(cover, mk(rbox(52.4, 5.9, 11.9, 1.8, 2), M.cover, 0, 40.75, 0));
+  [-4.5, -2.4].forEach(z=> add(cover, mk(rbox(47, 0.75, 1.5, 0.35), M.cover, 0, 43.85, z)));
+  const cb = new BoltSet(cover);
+  [-24,-18,-12,-6,0,6,12,18,24].forEach(x=>{ cb.add(x, 42.6, 5.45, 0,0.25,1, 0.55); cb.add(x, 42.6, -5.45, 0,0.25,-1, 0.55); });
+  cb.build(M.boltD);
+  add(cover, mkN(cylY(2.5, 2.5, 1.6, 20), M.plastic, -21.5, 44.2, 2.6));
+  add(cover, mkN(cylY(2.9, 2.9, 0.7, 20), M.red, -21.5, 45.25, 2.6));
+  const labTex = decalTx(1024, 160, function(g,w,h){
+    aluPlate(g,w,h);
+    g.fillStyle = '#e9f1fa'; g.font = '700 58px Arial'; g.textBaseline = 'middle';
+    g.fillText('V8 TURBO DIESEL', 52, 58);
+    g.font = '600 33px Arial'; g.fillStyle = '#ff9b52';
+    g.fillText('6.6L · 32V · COMMON RAIL', 54, 118);
+    g.fillStyle = '#8ba0b5'; g.font = '600 25px Arial';
+    g.fillText('DONKA POWERTRAIN', 660, 118);
+  });
+  const lab = mkN(new T.PlaneGeometry(29, 4.3), new T.MeshStandardMaterial({map:labTex, roughness:0.42, metalness:0.55}), 0, 43.76, 3.35);
+  lab.rotation.x = -PI/2; cover.add(lab);
+  exp(cover, 0, 26, 0);
+
+  add(rail, mk(cylX(0.85, 0.85, 47, 16), M.steel, 0, 46.6, 0));
+  add(rail, mkN(cylX(1.15, 1.15, 1.6, 14), M.steelD, 23.7, 46.6, 0));
+  add(rail, mkN(cylX(1.15, 1.15, 1.6, 14), M.steelD, -23.7, 46.6, 0));
+  add(rail, mkN(cylY(0.72, 0.72, 2.2, 12), M.steelD, 19, 48.2, 0));
+  add(rail, mkN(rbox(1.6, 1.5, 2.0, 0.3), M.plastic, 19, 49.6, 0));
+  for (let i=0;i<4;i++){
+    const x = CFG.cylX[i];
+    rail.add(tubeFrom([[x, 46.6, 0], [x+0.2, 46.5, 1.6], [x, 45.9, 1.3], [x, 45.6, 0.2]], 0.3, M.steel, 12, 8));
+    add(rail, mkN(cylX(1.2, 1.2, 0.9, 14), M.steelD, x, 46.6, 0));
+  }
+  exp(rail, 0, 22, 0);
+}
+
+/* ============================================================
+   11. РАСПРЕДВАЛ И ШЕСТЕРНЯ ГРМ
+   ============================================================ */
+add(G.cam,
+  mk(cylX(2.05, 2.05, 51, 26), M.cam, 0, 0, 0),
+  mkN(extrX(gearShape(5.65, 5.05, 32, 1.3), 1.7, 0.1), M.steelD, CFG.gearX, 0, 0),
+  mkN(cylX(3.2, 3.2, 0.5, 20), M.steelD, CFG.gearX-1.3, 0, 0)
+);
+[-25, -16, -5, 5, 16, 25].forEach(x=> add(G.cam, mkN(cylX(2.02, 2.02, 2.2, 22), M.steelD, x, 0, 0)));
+/*__NEXT__*/
+
+/* ============================================================
+   12. ВПУСКНОЙ КОЛЛЕКТОР
+   ============================================================ */
+add(G.intake,
+  mk(rbox(40, 6.6, 11.2, 1.7, 2), M.intake, -2, 22.4, 0),
+  mk(rbox(33, 0.8, 7.6, 0.6), M.intake, -2, 25.9, 0),
+  mkN(cylX(3.1, 3.1, 3.2, 22), M.intake, -22.4, 22.4, 0),
+  mkN(cylX(3.6, 3.6, 0.8, 22), M.intake, -24.2, 22.4, 0)
+);
+const bsIn = new BoltSet(G.intake);
+for (let b=0;b<2;b++){
+  const s = b === 0 ? 1 : -1;
+  for (let i=0;i<4;i++){
+    const x = CFG.cylX[i];
+    add(G.intake, tubeFrom([[x, 21.4, s*4.4], [x, 22.2, s*9.0], [x, 24.3, s*13.6], [x, 26.9, s*17.0], [x, 28.05, s*18.25]], 1.68, M.intake, 22, 12));
+    add(G.intake, mkN(rbox(6.2, 6.0, 0.6, 0.35), M.intake, x, 28.05, s*18.45));
+    bsIn.add(x - 2.3, 30.3, s*18.6, 0, 0.2, s, 0.55).add(x + 2.3, 30.3, s*18.6, 0, 0.2, s, 0.55);
+  }
+}
+bsIn.build(M.bolt);
+exp(G.intake, 0, 22, 0);
+
+/* ============================================================
+   13. ВЫПУСКНЫЕ КОЛЛЕКТОРЫ 4-1
+   ============================================================ */
+for (let b=0;b<2;b++){
+  const s = b === 0 ? 1 : -1, ex = G.exh[b];
+  const bsE = new BoltSet(ex);
+  for (let i=0;i<4;i++){
+    const x = CFG.cylX[i];
+    add(ex, tubeFrom([[x, 18.0, s*27.9], [x, 16.2, s*30.6], [x-1.2, 12.4, s*30.0], [x-4.0, 9.6, s*26.4], [-24.0, 9.8, s*24.6]], 1.95, M.exhaust, 26, 12));
+    add(ex, mkN(rbox(6.4, 6.2, 0.55, 0.35), M.ironH, x, 18.0, s*28.4));
+    bsE.add(x, 20.6, s*28.6, 0, 0.2, s, 0.6).add(x, 15.4, s*28.6, 0, -0.2, s, 0.6);
+  }
+  add(ex, mk(cylX(3.5, 2.4, 7.0, 22), M.exhaust, -26.0, 10.4, s*24.4));
+  add(ex, mkN(cylX(3.9, 3.9, 1.0, 22), M.ironH, -22.6, 10.2, s*24.8));
+  add(ex, tubeFrom([[-28.6, 11.0, s*24.2], [-31.4, 15.5, s*20.0], [-33.6, 21.0, s*11.5], [-34.4, 25.0, s*4.6]], 2.45, M.exhaust, 22, 12));
+  bsE.build(M.boltD);
+  exp(ex, 0, 2, s*18);
+}
+
+/* ============================================================
+   14. ТУРБОКОМПРЕССАТОР VGT
+   ============================================================ */
+G.turbo.position.set(-29, 25, 0);
+function makeWheel(rad, nb, mat){
+  const g = new T.Group();
+  add(g, mk(cylX(rad*0.45, rad*0.78, rad*0.7, 16), mat, 0, 0, 0));
+  for(let i=0;i<nb;i++){
+    const bg = new T.Group(); bg.rotation.x = i/nb*TAU;
+    const bl = mk(rbox(0.85, rad*0.92, 0.28, 0.07), mat, 0, rad*0.5, 0);
+    bl.rotation.y = 0.72; bg.add(bl); g.add(bg);
+  }
+  return g;
+}
+add(G.turbo,
+  mk(cylX(2.55, 2.55, 7.6, 22), M.ironH, 0, 0, 0),
+  mkN(cylX(1.9, 1.9, 3.2, 18), M.steel, 0, 0, 0),
+  mkN(cylY(0.7, 0.7, 1.7, 10), M.brass, 0, 3.15, 0),
+  mkN(cylY(1.25, 1.25, 0.8, 14), M.bolt, 0, 2.4, 0)
+);
+const turbineH = mk(torusX(4.75, 2.5, 16, 30, 4.6), M.exhSh, -5.5, 0, 0);
+turbineH.rotation.x = 138*DEG; G.turbo.add(turbineH);
+add(G.turbo, mk(cylX(2.7, 3.9, 2.4, 22), M.exhSh, -4.5, 0, 0));
+add(G.turbo, mk(rbox(5.0, 1.3, 8.4, 0.35), M.ironH, -5.5, 7.5, 0));
+add(G.turbo, mk(cylX(2.9, 2.9, 2.6, 20), M.exhSh, -8.3, -2.4, 0));
+add(G.turbo, mkN(cylX(3.0, 3.0, 3.4, 20, true), M.exhaust, -10.2, -4.6, 0));
+const compH = mk(torusX(4.35, 2.3, 16, 30, 5.2), M.castM, 5.4, 0, 0);
+compH.rotation.x = 121*DEG; G.turbo.add(compH);
+add(G.turbo, mk(cylX(2.5, 3.6, 2.4, 22), M.castM, 4.4, 0, 0));
+const bell = lathe([[2.5,0],[3.65,0.35],[3.45,1.5],[2.75,2.5],[2.0,2.85],[1.95,2.7]], 30); bell.rotateZ(PI/2);
+add(G.turbo, mk(bell, M.castMD, 5.9, 0, 0));
+add(G.turbo, mkN(torusX(2.1, 0.35, 8, 24), M.bolt, 8.75, 0, 0));
+add(G.turbo, rot(mk(cylY(2.2, 2.2, 3.2, 18), M.castM, 5.4, 5.0, 1.4), 0.5, 0, 0));
+const cwWheel = makeWheel(3.1, 11, M.steel); cwWheel.position.set(5.0, 0, 0); G.turbo.add(cwWheel); parts.wheels.push(cwWheel);
+const twWheel = makeWheel(2.9, 13, M.ironH); twWheel.position.set(-5.0, 0, 0); G.turbo.add(twWheel); parts.wheels.push(twWheel);
+add(G.turbo, mk(cylX(1.9, 1.9, 3.4, 16), M.plastic, 1.8, 6.6, 0));
+add(G.turbo, mkN(cylX(0.35, 0.35, 4.6, 8), M.steel, -1.4, 6.2, 0));
+G.turbo.add(tubeFrom([[-0.6, -2.6, 0], [-1.6, -5.4, 0.6], [-2.6, -7.4, 1.2]], 1.0, M.steelD, 10, 8));
+exp(G.turbo, -16, 6, 0);
+
+G.intake.add(tubeFrom([[-23.6, 30.0, 1.4], [-23.2, 27.6, 1.8], [-22.9, 24.6, 1.0], [-22.6, 22.4, 0.0]], 2.25, M.aluM, 18, 14));
+[[-23.5, 29.2, 1.5], [-22.7, 22.9, 0.2]].forEach(function(p){
+  const c = mkN(torusX(2.45, 0.42, 8, 22), M.hose, p[0], p[1], p[2]); c.rotation.set(0, 0, 0.3); G.intake.add(c);
+});
+G.turbo.add(tubeFrom([[-36.6, 17.4, -2.2], [-38.2, 12.0, 0.6], [-39.6, 5.0, 2.0], [-40.4, -2.0, 0.4]], 2.85, M.exhaust, 26, 14));
+add(G.turbo, mkN(torusX(3.1, 0.4, 8, 22), M.boltD, -8.55, -3.5, 0));
+G.turbo.add(tubeFrom([[0.6, 3.6, 0.6], [2.6, 5.6, 2.4], [4.4, 4.6, 4.4], [5.0, 2.4, 5.6]], 0.42, M.steel, 14, 8));
+
+/* ============================================================
+   15. ПЕРЕДНЯЯ КРЫШКА, РЕМЕННОЙ ПРИВОД, НАВЕСНОЕ
+   ============================================================ */
+const BX = CFG.beltX;
+add(G.front, mk(rbox(3.6, 19.6, 24.6, 1.0, 2), M.front, 26.8, 0.5, 0));
+for (let b=0;b<2;b++){
+  add(G.bank[b], mk(rbox(3.4, 22.0, 13.0, 1.0, 2), M.front, 26.85, 17.5, 0));
+  const bs = new BoltSet(G.bank[b]);
+  [8.5, 14.5, 20.5, 26.5].forEach(y=>{ bs.add(28.75, y, 6.0, 1,0,0, 0.55); bs.add(28.75, y, -6.0, 1,0,0, 0.55); });
+  bs.build(M.bolt);
+}
+const bsF = new BoltSet(G.front);
+bsF.line(-9.6, -9.0, -11.0, -9.6, -9.0, 11.0, 5, 1,0,0, 0.55);
+bsF.line(9.6, -9.0, -11.0, 9.6, -9.0, 11.0, 5, 1,0,0, 0.55);
+bsF.build(M.bolt);
+add(G.front, mkN(torusX(3.4, 0.6, 8, 26), M.seal, 28.6, 0, 0));
+add(G.front, mkN(torusX(2.5, 0.5, 8, 26), M.seal, 28.6, CFG.camY, 0));
+
+function addPulley(parent, y, z, r, grooves, x, ratio){
+  const g = new T.Group(); g.position.set(x, y, z); parent.add(g);
+  add(g, mkN(pulleyGeo(r, 4.2, grooves, 0.85), M.steelD, 0,0,0));
+  add(g, mkN(cylX(r*0.45, r*0.45, 5.4, 20), M.steel, 0,0,0));
+  add(g, mkN(cylX(r*0.22, r*0.22, 6.0, 14), M.steelD, 0,0,0));
+  for(let i=0;i<4;i++){ const a = i/4*TAU + 0.6; add(g, mkN(cylX(0.45,0.45,0.7,8), M.bolt, -2.3, Math.cos(a)*r*0.34, Math.sin(a)*r*0.34)); }
+  parts.pulleys.push({g:g, ratio:ratio});
+  return g;
+}
+const BELT = [
+  {z:15,  y:20, r:3.2},
+  {z:0,   y:25, r:4.6},
+  {z:-16, y:22, r:3.6},
+  {z:-18, y:10, r:4.6},
+  {z:0,   y:0,  r:9.6},
+  {z:17,  y:8,  r:3.4}
+];
+function beltPoints(cs){
+  const out = [], n = cs.length;
+  for(let i=0;i<n;i++){
+    const a = cs[i], b = cs[(i+1)%n], p = cs[(i-1+n)%n];
+    const d1 = Math.hypot(b.z-a.z, b.y-a.y), th1 = Math.atan2(b.y-a.y, b.z-a.z);
+    const d0 = Math.hypot(a.z-p.z, a.y-p.y), th0 = Math.atan2(a.y-p.y, a.z-p.z);
+    const dep = th1 - Math.acos(clamp((a.r-b.r)/d1, -1, 1));
+    const arr = th0 - Math.acos(clamp((p.r-a.r)/d0, -1, 1));
+    let delta = dep - arr; while(delta < 0) delta += TAU;
+    const steps = Math.max(3, Math.ceil(delta/0.15));
+    for(let s=0;s<=steps;s++){ const g = arr + delta*s/steps;
+      out.push([a.y + Math.sin(g)*a.r, a.z + Math.cos(g)*a.r]); }
+  }
+  return out;
+}
+function ribbonGeo(pts, w, th, x0){
+  const n = pts.length, hw = w/2, ht = th/2, V = [], Nn = [], UV = [], I = [];
+  let total = 0;
+  for(let i=0;i<n;i++){
+    const a = pts[(i-1+n)%n], b = pts[(i+1)%n];
+    let dz = b[1]-a[1], dy = b[0]-a[0]; const L = Math.hypot(dz,dy)||1; dz/=L; dy/=L;
+    const nz = dy, ny = -dz, y = pts[i][0], z = pts[i][1];
+    if(i>0) total += Math.hypot(y-pts[i-1][0], z-pts[i-1][1]);
+    V.push(x0-hw, y-ny*ht, z-nz*ht,  x0+hw, y-ny*ht, z-nz*ht,  x0+hw, y+ny*ht, z+nz*ht,  x0-hw, y+ny*ht, z+nz*ht);
+    Nn.push(0,-ny,-nz, 0,-ny,-nz, 0,ny,nz, 0,ny,nz);
+    UV.push(total, 0, total, 1, total, 1, total, 0);
+  }
+  for(let i=0;i<n;i++){
+    const a = i*4, b = ((i+1)%n)*4;
+    I.push(a+3,a+2,b+2, a+3,b+2,b+3);
+    I.push(a+0,a+1,b+1, a+0,b+1,b+0);
+    I.push(a+1,a+2,b+2, a+1,b+2,b+1);
+    I.push(a+0,a+3,b+3, a+0,b+3,b+0);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(V,3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(Nn,3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(UV,2));
+  g.setIndex(I); return g;
+}
+const beltTex = tx(cBelt, 1, 1); beltTex.repeat.set(1/6.5, 1);
+M.beltRib = std({color:0xffffff, map:beltTex, metalness:0.05, roughness:0.86, side:T.DoubleSide});
+const beltPts = beltPoints(BELT);
+const beltMesh = mk(ribbonGeo(beltPts, 2.9, 0.5, BX), M.beltRib, 0, 0, 0);
+beltMesh.receiveShadow = false; G.acc.add(beltMesh);
+
+/* водяной насос + вентилятор */
+add(G.acc,
+  mk(cylX(4.1, 4.1, 7.6, 24), M.castM, 32.6, 25, 0),
+  mk(cylX(4.6, 4.6, 1.2, 24), M.castM, 29.2, 25, 0),
+  mkN(cylY(1.7, 1.7, 3.2, 14), M.castM, 25, 29.4, 0),
+  mkN(cylX(3.0, 3.0, 1.0, 20), M.steelD, 36.6, 25, 0),
+  mkN(cylX(1.4, 1.4, 5.2, 14), M.steel, 40.8, 25, 0)
+);
+addPulley(G.acc, 25, 0, 4.6, 6, BX, 1.18);
+const fanGrp = new T.Group(); fanGrp.position.set(43.0, 25, 0); G.acc.add(fanGrp);
+add(fanGrp, mk(cylX(3.3, 3.3, 2.4, 22), M.steelD, 0, 0, 0), mk(cylX(4.4, 4.4, 0.7, 22), M.steelD, 0.5, 0, 0));
+for(let i=0;i<9;i++){
+  const a = i/9*TAU, bg = new T.Group(); bg.rotation.x = a;
+  const bl = mk(rbox(0.5, 10.4, 2.5, 0.3), M.plastic, 0.5, 7.2, 0);
+  bl.rotation.y = 0.55; bg.add(bl); fanGrp.add(bg);
+}
+parts.fan = fanGrp;
+
+/* генератор */
+add(G.acc,
+  mk(cylX(5.0, 5.0, 9.0, 26), M.castM, 32.6, 20, 15),
+  mk(cylX(5.6, 4.6, 2.0, 26), M.castM, 28.2, 20, 15),
+  mk(cylX(4.2, 4.8, 1.6, 26), M.castM, 37.6, 20, 15),
+  mkN(cylX(2.6, 2.6, 1.4, 20, true), M.plastic, 28.0, 20, 15)
+);
+for(let i=0;i<10;i++){ const a = i/10*TAU; add(G.acc, mkN(rbox(0.5, 1.6, 2.2, 0.2), M.steelD, 34.2, 20+Math.cos(a)*4.7, 15+Math.sin(a)*4.7)); }
+addPulley(G.acc, 20, 15, 3.2, 6, BX, 2.35);
+add(G.acc, mkN(cylY(0.55, 0.55, 1.6, 10), M.brass, 36.4, 24.4, 15), mkN(cylY(0.85, 0.85, 0.7, 12), M.red, 36.4, 25.3, 15));
+add(G.acc, mk(rbox(2.4, 8.6, 4.2, 0.5), M.steelD, 31.4, 23.8, 12.6));
+
+/* компрессор кондиционера */
+add(G.acc,
+  mk(cylX(5.4, 5.4, 10.0, 26), M.aluM, 32.4, 10, -18),
+  mk(cylX(4.4, 5.4, 1.6, 26), M.aluM, 26.8, 10, -18),
+  mk(cylX(4.9, 4.9, 1.0, 26), M.steelD, 37.6, 10, -18),
+  mkN(cylY(1.1, 1.1, 1.8, 14), M.aluM, 34, 15.6, -17),
+  mkN(cylY(1.0, 1.0, 1.8, 14), M.aluM, 30.4, 15.6, -17)
+);
+addPulley(G.acc, 10, -18, 4.6, 6, BX, 1.18);
+add(G.acc, mk(rbox(2.4, 6.0, 4.0, 0.5), M.steelD, 30.6, 13.6, -14.4));
+
+/* насос ГУР */
+add(G.acc,
+  mk(cylX(4.3, 4.3, 9.0, 24), M.aluM, 32.4, 22, -16),
+  mk(cylX(3.2, 3.2, 7.4, 20), M.aluM, 31.2, 27.2, -17.2),
+  mkN(cylY(1.2, 1.2, 1.6, 14), M.plastic, 29.2, 30.6, -17.2),
+  mkN(cylX(2.2, 2.2, 1.4, 18), M.steelD, 37.4, 22, -16)
+);
+addPulley(G.acc, 22, -16, 3.6, 6, BX, 1.55);
+
+/* натяжитель */
+add(G.acc,
+  mk(rbox(2.6, 10.5, 3.0, 0.6), M.steelD, 35.2, 12.6, 17.6),
+  mkN(cylX(2.6, 2.6, 3.4, 18), M.steelD, 36.2, 15.4, 20.2),
+  mkN(cylX(1.5, 1.5, 2.4, 14), M.steel, 38.0, 15.4, 20.2)
+);
+addPulley(G.acc, 8, 17, 3.4, 6, BX, 1.9);
+
+/* ТНВД Common Rail */
+add(G.fuel,
+  mk(cylX(3.2, 3.2, 8.8, 24), M.castM, 22.4, 24.6, 0),
+  mk(rbox(5.6, 4.6, 6.6, 0.9, 2), M.castM, 27.0, 24.6, 0),
+  mkN(cylX(1.6, 1.6, 3.0, 16), M.steel, 29.4, 24.6, 0),
+  mkN(cylY(1.35, 1.35, 2.4, 16), M.castM, 19.4, 27.4, 0),
+  mkN(rbox(1.9, 1.7, 1.9, 0.3), M.plastic, 19.4, 29.0, 0),
+  mkN(cylY(1.05, 1.05, 1.9, 14), M.brass, 27.0, 27.6, 2.1),
+  mkN(cylY(1.05, 1.05, 1.9, 14), M.brass, 27.0, 27.6, -2.1),
+  mk(rbox(7.0, 1.2, 7.6, 0.4), M.steelD, 23.2, 21.6, 0)
+);
+add(G.fuel, tubeFrom([[27.0, 29.2, 2.1], [25.6, 32.0, 8.0], [24.6, 34.2, 19.0], [24.0, 33.4, 29.0], [24.0, 32.95, 32.7]], 0.42, M.steel, 26, 8));
+add(G.fuel, tubeFrom([[27.0, 29.2, -2.1], [25.6, 32.0, -8.0], [24.6, 34.2, -19.0], [24.0, 33.4, -29.0], [24.0, 32.95, -32.7]], 0.42, M.steel, 26, 8));
+add(G.fuel, tubeFrom([[19.4, 28.6, 0], [15.6, 29.4, 4.0], [12.4, 27.6, 6.6], [10.6, 25.9, 5.0]], 0.55, M.hoseB, 16, 8));
+
+/* стартер */
+add(G.block,
+  mk(cylX(4.1, 4.1, 13.0, 24), M.steelD, -31.0, -2.0, 15.0),
+  mk(cylX(4.5, 4.1, 1.6, 24), M.steelD, -24.2, -2.0, 15.0),
+  mkN(cylX(1.8, 1.8, 2.6, 16), M.steel, -23.0, -2.0, 15.0),
+  mkN(extrX(gearShape(2.3, 1.85, 11, 0.8), 1.8, 0.1), M.steelD, -22.2, -2.0, 15.0),
+  mk(cylX(2.4, 2.4, 7.0, 18), M.steelD, -30.0, 4.2, 17.4),
+  mkN(cylX(1.6, 1.6, 1.4, 14), M.plastic, -33.7, 4.2, 17.4),
+  mkN(cylY(0.6, 0.6, 1.6, 10), M.brass, -26.6, 6.6, 17.4)
+);
+
+/* поддон, фильтр, щуп */
+add(G.pan,
+  mk(rbox(50, 4.6, 24.2, 1.4, 2), M.pan, 0, -12.4, 0),
+  mk(rbox(24, 3.8, 17.0, 1.2, 2), M.pan, -6, -15.9, 0),
+  mkN(rbox(50.2, 0.4, 24.4, 0.2), M.copper, 0, -10.15, 0)
+);
+[-20,-8,4,16].forEach(x=>{ add(G.pan, mk(rbox(1.6, 3.6, 1.2, 0.4), M.pan, x, -13.6, 12.2), mk(rbox(1.6, 3.6, 1.2, 0.4), M.pan, x, -13.6, -12.2)); });
+const bsP = new BoltSet(G.pan);
+bsP.line(-24.6, -10.4, 12.6, 24.6, -10.4, 12.6, 9, 0,1,0, 0.55);
+bsP.line(-24.6, -10.4, -12.6, 24.6, -10.4, -12.6, 9, 0,1,0, 0.55);
+bsP.build(M.bolt);
+add(G.pan,
+  mk(cylY(1.5, 1.5, 1.2, 14), M.brass, -14, -17.9, 4.5),
+  mkN(cylY(0.9, 0.9, 0.7, 6), M.steel, -14, -18.6, 4.5)
+);
+exp(G.pan, 0, -22, 0);
+add(G.block,
+  mk(cylZ(4.3, 4.3, 11.0, 26), M.filter, 12.5, -5.2, 17.6),
+  mkN(cylZ(4.5, 4.5, 0.7, 26), M.filter, 12.5, -5.2, 12.6),
+  mkN(cylZ(2.4, 2.4, 1.6, 18), M.steelD, 12.5, -5.2, 12.0),
+  mk(rbox(10.5, 5.4, 3.4, 0.8), M.steelD, 12.5, 0.6, 14.2)
+);
+add(G.block, tubeFrom([[20.5, -8.6, 12.6], [21.4, -2.0, 13.6], [21.8, 4.6, 14.0], [21.9, 8.6, 14.0]], 0.45, M.steel, 14, 8));
+add(G.block, mkN(rbox(1.5, 2.6, 1.0, 0.3), M.red, 21.9, 10.0, 14.0));
+add(G.fuel, mk(rbox(1.4, 3.2, 8.0, 0.4), M.steelD, 23.0, 22.2, 0));
+
+/* ============================================================
+   16. СТЕНД
+   ============================================================ */
+add(G.stand,
+  mk(rbox(60, 2.8, 3.4, 0.6), M.steelD, 0, -18.1, 22),
+  mk(rbox(60, 2.8, 3.4, 0.6), M.steelD, 0, -18.1, -18),
+  mk(rbox(3.4, 2.6, 44, 0.6), M.steelD, 26, -18.1, 2),
+  mk(rbox(3.4, 2.6, 44, 0.6), M.steelD, -26, -18.1, 2)
+);
+[[21, 17.6, 26], [21, -12, -22], [-21, 17.6, 26], [-21, -12, -22]].forEach(function(q){
+  add(G.stand, tubeFrom([[q[0]*1.12, -18.1, q[2]], [q[0]*1.06, -13.4, q[1]*1.14], [q[0], -9.4, q[1]]], 1.35, M.steelD, 12, 10));
+});
+add(G.stand,
+  mk(rbox(2.4, 2.4, 40, 0.5), M.steelD, 23.5, -13.6, 2),
+  mk(rbox(2.4, 2.4, 40, 0.5), M.steelD, -23.5, -13.6, 2)
+);
+[[26, 22], [26, -18], [-26, 22], [-26, -18]].forEach(function(q){
+  add(G.stand, mk(torusX(2.0, 0.95, 10, 20), M.rubber, q[0], -20.1, q[1]));
+  add(G.stand, mkN(cylX(0.7, 0.7, 2.6, 12), M.steel, q[0], -20.1, q[1]));
+  add(G.stand, mk(rbox(1.8, 3.6, 2.6, 0.4), M.red, q[0], -18.6, q[1]));
+});
+[-1,1].forEach(function(s){
+  add(G.stand, mk(rbox(4.4, 1.6, 5.0, 0.5), M.steelD, s*21, -8.6, 17.6), mk(rbox(4.0, 1.4, 3.4, 0.4), M.steelD, s*21, -10.4, -12));
+  add(G.stand, mkN(cylY(1.1, 1.1, 2.2, 12), M.bolt, s*21, -7.4, 17.6));
+});
+/*__NEXT__*/
+
+/* ============================================================
+   17. МЕТКИ ДЕТАЛЕЙ
+   ============================================================ */
+const LABELS = [
+  {p:[0, 32.6, 29.8],   t:'Крышка ГБЦ · 32 клапана', n:'01'},
+  {p:[6, 33.4, 33.4],   t:'Топливная рампа Common Rail', n:'02'},
+  {p:[0, 27.0, 2],      t:'Впускной ресивер', n:'03'},
+  {p:[23, 29.5, 0],     t:'ТНВД высокого давления', n:'04'},
+  {p:[-33, 31.5, 0],    t:'Турбокомпрессор VGT', n:'05'},
+  {p:[-13, 13.5, 31],   t:'Выпускной коллектор 4-1', n:'06'},
+  {p:[16.5, 19.5, 20],  t:'Поршень · камера сгорания', n:'07'},
+  {p:[-22, 0, 3],       t:'Коленвал · крестовой', n:'08'},
+  {p:[38, 0.5, 0],      t:'Шкив-демпфер', n:'09'},
+  {p:[38, 7, -21],      t:'Ременной привод', n:'10'},
+  {p:[33, 28, 15],      t:'Генератор', n:'11'},
+  {p:[12.5, -9.5, 21],  t:'Масляный фильтр', n:'12'},
+  {p:[-8, -19, 9],      t:'Поддон картера', n:'13'},
+  {p:[-31, -8, 16],     t:'Стартер', n:'14'}
+];
+const labWrap = $('#labels');
+LABELS.forEach(function(L){
+  const d = document.createElement('div'); d.className = 'lab';
+  d.innerHTML = '<b>' + L.n + '</b>' + L.t;
+  labWrap.appendChild(d); L.el = d;
+});
+function updateLabels(){
+  const w = innerWidth, h = innerHeight;
+  for(const L of LABELS){
+    if(!S.labels){ L.el.classList.remove('on'); continue; }
+    _v.set(L.p[0], L.p[1], L.p[2]).project(camera);
+    if(_v.z > 1 || _v.z < -1){ L.el.classList.remove('on'); continue; }
+    L.el.style.transform = 'translate(' + ((_v.x*0.5+0.5)*w).toFixed(1) + 'px,' + ((-_v.y*0.5+0.5)*h).toFixed(1) + 'px) translate(-50%,-50%)';
+    L.el.classList.add('on');
+  }
+}
+
+/* ============================================================
+   18. СОСТОЯНИЕ И КИНЕМАТИКА
+   ============================================================ */
+const S = {running:false, crankT:99, rpm:0, rpmT:850, thr:0, crank:0, boost:0, oil:0, temp:20,
+           explode:0, explodeT:0, cut:false, labels:false, sound:true, turboSpin:0};
+const _up = new T.Vector3(0,1,0), _v = new T.Vector3();
+const SHELLM = [];
+engine.traverse(function(o){ if(o.isMesh && SHELL.indexOf(o.material) >= 0) SHELLM.push(o); });
+
+function wrap720(a){ a = a % 720; return a < 0 ? a + 720 : a; }
+function liftAt(psi, peak, dur){
+  let d = psi - peak; while(d > 360) d -= 720; while(d < -360) d += 720;
+  const w = dur/2;
+  return Math.abs(d) < w ? 0.5*(1 + Math.cos(PI*d/w)) : 0;
+}
+function setCut(on){
+  S.cut = on;
+  SHELL.forEach(function(m){ m.transparent = on; m.opacity = on ? 0.13 : 1; m.depthWrite = !on; m.needsUpdate = true; });
+  SHELLM.forEach(function(m){ m.castShadow = !on; });
+  renderer.shadowMap.needsUpdate = true;
+  $('#tCut').classList.toggle('on', on);
+}
+function setExplode(on){ S.explodeT = on ? 1 : 0; $('#tExp').classList.toggle('on', on); }
+function setLabels(on){ S.labels = on; $('#tLab').classList.toggle('on', on); }
+
+function updateMechanism(dt){
+  const target = S.running ? (S.crankT < 0.9 ? 210 : S.rpmT) : 0;
+  S.rpm = lerp(S.rpm, target, 1 - Math.exp(-dt * (S.running ? 2.4 : 1.3)));
+  if(!S.running && S.rpm < 6) S.rpm = 0;
+  if(S.running) S.crankT += dt;
+  S.crank += S.rpm * 6 * dt;
+  if(S.crank > 720000) S.crank -= 720000;
+  const th = S.crank, thR = th*DEG;
+
+  G.crank.rotation.x = thR;
+  G.cam.rotation.x = thR * 0.5;
+  for(const p of parts.pulleys) p.g.rotation.x = thR * p.ratio;
+  parts.fan.rotation.x = thR * 1.18;
+  beltTex.offset.x = -(thR * 9.6) / 6.5;
+
+  S.boost = lerp(S.boost, S.running ? (0.18 + (S.rpm/4500)*1.05) * (0.35 + S.thr*0.95) : 0, 1 - Math.exp(-dt*1.8));
+  S.turboSpin += dt * (6 + S.rpm*0.021 * (0.5 + S.boost));
+  for(const w of parts.wheels) w.rotation.x = S.turboSpin;
+
+  for (const c of CYL){
+    const psi = wrap720(th - c.phi), rad = psi*DEG;
+    const s = CFG.r*Math.cos(rad) + Math.sqrt(Math.max(1, CFG.rod*CFG.rod - Math.pow(CFG.r*Math.sin(rad), 2)));
+    c.psi = psi;
+    c.pistonGrp.position.y = s;
+    const a = c.bank === 0 ? 45*DEG : -45*DEG;
+    const bet = (th + c.alpha)*DEG;
+    const by = CFG.r*Math.cos(bet), bz = CFG.r*Math.sin(bet);
+    const sy = s*Math.cos(a), sz = s*Math.sin(a);
+    c.rodGrp.position.set(c.x, (by+sy)/2, (bz+sz)/2);
+    _v.set(0, sy-by, sz-bz).normalize();
+    c.rodGrp.quaternion.setFromUnitVectors(_up, _v);
+
+    const ex = liftAt(psi, CFG.exPeak, CFG.exDur), inn = liftAt(psi, CFG.inPeak, CFG.inDur);
+    const inner = BK[c.bank].inner;
+    for(const v of c.valves){
+      const L = (Math.sign(v.z) === inner ? inn : ex) * VALVE_MAX;
+      v.g.position.y = VALVE_Y - L;
+      v.sp.scale.y = (SPRING_H - L) / SPRING_H;
+    }
+    for(const b of c.bridges){
+      const L = (Math.sign(b.z) === inner ? inn : ex) * VALVE_MAX;
+      b.m.position.y = b.base - L;
+    }
+    for(const r of c.rockers) r.g.rotation.z = -((r.intake ? inn : ex) * CFG.camLift) / 2.9;
+    for(const l of c.lifters) l.g.position.y = LIFTER_Y + (l.intake ? inn : ex) * CFG.camLift;
+    for(const p of c.pushrods) p.g.position.y = p.base.y + (p.intake ? inn : ex) * CFG.camLift;
+
+    let fl = 0;
+    if(S.running && S.rpm > 30){
+      if(psi < 70) fl = Math.pow(Math.sin(PI*psi/70), 0.7) * (0.55 + S.thr*0.45);
+      else if(psi > 610) fl = 0.14 * (0.3 + S.thr);
+    }
+    c.glowMat.opacity = fl * 0.85;
+    c.glow.scale.setScalar(0.6 + fl*0.5);
+  }
+
+  S.explode = lerp(S.explode, S.explodeT, 1 - Math.exp(-dt*4.5));
+  const e = S.explode;
+  for(const p of parts.exp) p.o.position.set(p.bx + p.x*e, p.by + p.y*e, p.bz + p.z*e);
+
+  S.oil = lerp(S.oil, S.running ? 1.1 + S.rpm/1800 : 0, 1 - Math.exp(-dt*1.5));
+  S.temp = lerp(S.temp, S.running ? 88 + S.rpm/220 : 20, 1 - Math.exp(-dt*0.06));
+}
+
+/* ============================================================
+   19. ЗВУК (WebAudio, синтез дизеля)
+   ============================================================ */
+let AC = null, AU = null;
+function initAudio(){
+  if(AU || !(window.AudioContext || window.webkitAudioContext)) return;
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
+    const o1 = AC.createOscillator(); o1.type = 'sawtooth';
+    const o2 = AC.createOscillator(); o2.type = 'square';
+    const g1 = AC.createGain(), g2 = AC.createGain();
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160; lp.Q.value = 2;
+    o1.connect(g1); o2.connect(g2); g1.connect(lp); g2.connect(lp); lp.connect(master);
+    const nbuf = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate), nd = nbuf.getChannelData(0);
+    for(let i=0;i<nd.length;i++) nd[i] = Math.random()*2-1;
+    const noise = AC.createBufferSource(); noise.buffer = nbuf; noise.loop = true;
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.9;
+    const ng = AC.createGain(); ng.gain.value = 0.02;
+    noise.connect(bp); bp.connect(ng); ng.connect(master);
+    const modOsc = AC.createOscillator(); modOsc.type = 'sawtooth'; modOsc.frequency.value = 40;
+    const shaper = AC.createWaveShaper(); const curve = new Float32Array(512);
+    for(let i=0;i<512;i++) curve[i] = Math.pow(1 - i/511, 7);
+    shaper.curve = curve;
+    const modG = AC.createGain(); modG.gain.value = 0.1;
+    modOsc.connect(shaper); shaper.connect(modG); modG.connect(ng.gain);
+    const turb = AC.createOscillator(); turb.type = 'sine'; turb.frequency.value = 300;
+    const turb2 = AC.createOscillator(); turb2.type = 'sine'; turb2.frequency.value = 900;
+    const tg = AC.createGain(); tg.gain.value = 0;
+    turb.connect(tg); turb2.connect(tg); tg.connect(master);
+    const st = AC.createOscillator(); st.type = 'sawtooth'; st.frequency.value = 160;
+    const stbp = AC.createBiquadFilter(); stbp.type = 'bandpass'; stbp.frequency.value = 420; stbp.Q.value = 1.2;
+    const stg = AC.createGain(); stg.gain.value = 0;
+    st.connect(stbp); stbp.connect(stg); stg.connect(master);
+    o1.start(); o2.start(); noise.start(); modOsc.start(); turb.start(); turb2.start(); st.start();
+    AU = {master:master, o1:o1, o2:o2, g1:g1, g2:g2, lp:lp, ng:ng, bp:bp, modOsc:modOsc, modG:modG, turb:turb, turb2:turb2, tg:tg, st:st, stg:stg};
+  } catch(err){ AU = null; }
+}
+function updateAudio(){
+  if(!AU || !AC) return;
+  const t = AC.currentTime, fire = Math.max(5, S.rpm/60*4), load = 0.3 + S.thr*0.7;
+  const on = S.sound && (S.running || S.rpm > 20);
+  AU.master.gain.setTargetAtTime(on ? 0.5 : 0, t, 0.1);
+  AU.o1.frequency.setTargetAtTime(fire, t, 0.04);
+  AU.o2.frequency.setTargetAtTime(fire*0.5, t, 0.04);
+  AU.modOsc.frequency.setTargetAtTime(fire, t, 0.04);
+  AU.g1.gain.setTargetAtTime(0.10 + 0.12*load, t, 0.08);
+  AU.g2.gain.setTargetAtTime(0.05 + 0.07*load, t, 0.08);
+  AU.ng.gain.setTargetAtTime(0.015 + 0.045*load, t, 0.08);
+  AU.modG.gain.setTargetAtTime(0.05 + 0.11*load, t, 0.08);
+  AU.bp.frequency.setTargetAtTime(1100 + S.rpm*0.55, t, 0.1);
+  AU.turb.frequency.setTargetAtTime(90 + S.rpm*0.31, t, 0.1);
+  AU.turb2.frequency.setTargetAtTime(260 + S.rpm*0.93, t, 0.1);
+  AU.tg.gain.setTargetAtTime(0.004 + S.boost*0.016, t, 0.12);
+  const cranking = S.running && S.crankT < 0.9;
+  AU.st.frequency.setTargetAtTime(120 + S.rpm*0.5, t, 0.05);
+  AU.stg.gain.setTargetAtTime(cranking ? 0.09 : 0, t, 0.05);
+}
+
+/* ============================================================
+   20. ИНТЕРФЕЙС
+   ============================================================ */
+const cells = [];
+(function(){
+  const grid = $('#cylgrid');
+  for (let r=0;r<2;r++) for (let i=0;i<4;i++){
+    const n = r === 0 ? 1+2*i : 2+2*i;
+    const d = document.createElement('div'); d.className = 'c'; d.textContent = n;
+    grid.appendChild(d); cells.push({el:d, n:n});
+  }
+})();
+const runBtn = $('#run');
+function toggleRun(){
+  if(!S.running){
+    S.running = true; S.crankT = 0; initAudio();
+    if(AC && AC.state === 'suspended') AC.resume();
+    runBtn.classList.add('stop');
+    runBtn.querySelector('span').textContent = 'СТОП';
+    runBtn.querySelector('svg').innerHTML = '<rect x="6" y="5" width="12" height="14" rx="1.5" fill="currentColor" stroke="none"/>';
+  } else {
+    S.running = false; S.crankT = 99;
+    runBtn.classList.remove('stop');
+    runBtn.querySelector('span').textContent = 'ЗАПУСК';
+    runBtn.querySelector('svg').innerHTML = '<path d="M6 4l14 8-14 8z" fill="currentColor" stroke="none"/>';
+  }
+}
+runBtn.addEventListener('click', toggleRun);
+$('#sRpm').addEventListener('input', function(e){ S.rpmT = +e.target.value; $('#oRpm').textContent = e.target.value; });
+$('#sThr').addEventListener('input', function(e){ S.thr = e.target.value/100; $('#oThr').textContent = e.target.value + '%'; });
+$('#tCut').addEventListener('click', function(){ setCut(!S.cut); });
+$('#tExp').addEventListener('click', function(){ setExplode(!S.explodeT); });
+$('#tLab').addEventListener('click', function(){ setLabels(!S.labels); });
+$('#tSpin').addEventListener('click', function(e){ autoOrbit = !autoOrbit; e.currentTarget.classList.toggle('on', autoOrbit); });
+$('#tSnd').addEventListener('click', function(e){
+  S.sound = !S.sound; e.currentTarget.classList.toggle('on', S.sound);
+  if(S.sound){ initAudio(); if(AC && AC.state === 'suspended') AC.resume(); }
+});
+document.querySelectorAll('#views .btn').forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
+addEventListener('keydown', function(e){
+  const k = e.key.toLowerCase();
+  if(k === ' '){ e.preventDefault(); toggleRun(); }
+  else if(k === 'c') setCut(!S.cut);
+  else if(k === 'e') setExplode(!S.explodeT);
+  else if(k === 'l') setLabels(!S.labels);
+  else if(k >= '1' && k <= '7') setView(Object.keys(VIEWS)[+k-1]);
+});
+
+updateMechanism(0.016);
+let _f = 0, _last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - _last)/1000); _last = now; _f++;
+  updateMechanism(dt);
+  updateCam(dt);
+  for(const c of CYL){
+    const hot = S.running && c.psi < 45, act = S.running && c.psi < 200;
+    for(const cell of cells){
+      if(cell.n !== c.n) continue;
+      cell.el.classList.toggle('hot', hot);
+      cell.el.classList.toggle('act', act && !hot);
+    }
+  }
+  if(_f % 4 === 0){
+    const r = Math.round(S.rpm);
+    $('#gRpm').innerHTML = r + '<s>об/м</s>'; $('#bRpm').style.width = Math.min(100, r/46) + '%';
+    $('#gBoost').innerHTML = S.boost.toFixed(1) + '<s>бар</s>'; $('#bBoost').style.width = Math.min(100, S.boost*58) + '%';
+    $('#gOil').innerHTML = S.oil.toFixed(1) + '<s>бар</s>'; $('#bOil').style.width = Math.min(100, S.oil*22) + '%';
+    $('#gTemp').innerHTML = Math.round(S.temp) + '<s>°C</s>'; $('#bTemp').style.width = Math.min(100, (S.temp-20)*1.2) + '%';
+  }
+  updateLabels();
+  updateAudio();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setTimeout(function(){ $('#loader').classList.add('hide'); }, 400);
+
+/* ============================================================
+   21. ТЕСТОВЫЕ ХУКИ
+   ============================================================ */
+window.__engine = {S:S, CYL:CYL, G:G, parts:parts, CFG:CFG, setView:setView, setCut:setCut, setExplode:setExplode,
+  setLabels:setLabels, toggleRun:toggleRun, updateMechanism:updateMechanism, updateCam:updateCam, camera:camera, scene:scene, renderer:renderer};
+window.__capture = function(w, h){
+  renderer.render(scene, camera);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g2 = cv.getContext('2d'); g2.fillStyle = '#05070a'; g2.fillRect(0, 0, w, h);
+  g2.drawImage(renderer.domElement, 0, 0, w, h);
+  const d = g2.getImageData(0, 0, w, h).data, chars = ' .:-=+*#%@';
+  let out = '', cnt = 0;
+  for(let y=0;y<h;y++){ let line = '';
+    for(let x=0;x<w;x++){ const i = (y*w+x)*4, l = (0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2])/255; if(l > 0.09) cnt++;
+      line += chars[Math.min(9, Math.floor(l*10))]; }
+    out += line + '\n'; }
+  return out + 'coverage=' + (cnt/(w*h)).toFixed(3);
+};
+window.__dsTestState = (function(){
+  let n = 0, tri = 0;
+  engine.traverse(function(o){ if(o.isMesh) n++; });
+  return {ok:true, meshes:n, calls:renderer.info.render.calls, tris:renderer.info.render.triangles, cyl:CYL.length};
+})();
+</script>
+</body>
+</html>
+
+<!-- DonKA: локальная поправка — выпускной патрубок турбины (геометрия в мировых координатах) -->
+<script>
+(function(){
+  try{
+    var E = window.__engine;
+    if(!E || !E.G || !E.G.turbo) return;
+    E.G.turbo.children.forEach(function(o){
+      if(o.isMesh && o.geometry && o.geometry.type === 'TubeGeometry'){
+        o.geometry.computeBoundingBox();
+        var bb = o.geometry.boundingBox;
+        if(bb && bb.min.x < -20) o.position.set(27, -22.4, 0);
+      }
+    });
+  }catch(e){}
+})();
+</script>
